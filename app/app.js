@@ -39,6 +39,21 @@ async function translate(text, from, to) {
   return out;
 }
 
+/* ---------- consistency helpers ---------- */
+// Same sentence always gives the same translation (cache), numbers are made plain digits,
+// and a back-translation lets the speaker confirm the meaning.
+const DIGITS = '०१२३४५६७८९০১২৩৪৫৬৭৮৯੦੧੨੩੪੫੬੭੮੯૦૧૨૩૪૫૬૭૮૯୦୧୨୩୪୫୬୭୮୯௦௧௨௩௪௫௬௭௮௯౦౧౨౩౪౫౬౭౮౯೦೧೨೩೪೫೬೭೮೯൦൧൨൩൪൫൬൭൮൯٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹';
+function normalize(t) {
+  return t.replace(/\s+/g, ' ').trim()
+    .replace(new RegExp('[' + DIGITS + ']', 'g'), d => String(DIGITS.indexOf(d) % 10))
+    .replace(/(\d)[ ,](?=\d{3}\b)/g, '$1');
+}
+async function meaningCheck(tr, to, from, original) {
+  if (CFG.meaningCheck === false || !tr || to === from) return '';
+  const back = await translate(tr, to, from);
+  return back && back.trim() !== original.trim() ? back : '';
+}
+
 /* ---------- speech out (voiceover for every message) ---------- */
 function speak(text, id) {
   if (!$('#autoSpeak').checked && !speak.force) return;
@@ -76,10 +91,10 @@ function fillLangs(sel, def) {
   sel.innerHTML = groups.map(g => `<optgroup label="${esc(label[g] || g)}">${CFG.languages.filter(l => (l.group || 'Languages') === g).map(l => `<option value="${l.id || l.code}">${esc(l.name)}</option>`).join('')}</optgroup>`).join('');
   sel.value = langBy(def).id || langBy(def).code;
 }
-function addMsg(log, {main, orig, who, mine, sys, lang, origLang}) {
+function addMsg(log, {main, orig, who, mine, sys, lang, origLang, check}) {
   const el = document.createElement('div');
   el.className = 'msg ' + (sys ? 'sys' : mine ? 'mine' : 'theirs');
-  el.innerHTML = sys ? esc(main) : `${who ? `<div class="who">${esc(who)}</div>` : ''}<div class="main">${esc(main)}<button class="spk" title="Listen">🔊</button></div>${orig ? `<div class="orig">${esc(orig)}${origLang ? '<button class="spk o" title="Listen">🔊</button>' : ''}</div>` : ''}`;
+  el.innerHTML = sys ? esc(main) : `${who ? `<div class="who">${esc(who)}</div>` : ''}<div class="main">${esc(main)}<button class="spk" title="Listen">🔊</button></div>${orig ? `<div class="orig">${esc(orig)}${origLang ? '<button class="spk o" title="Listen">🔊</button>' : ''}</div>` : ''}${check ? `<div class="chk" title="Translation turned back into your language, so you can confirm the meaning">✓ Meaning: ${esc(check)}</div>` : ''}`;
   el.querySelector('.spk')?.addEventListener('click', () => speakNow(main, lang));
   el.querySelector('.spk.o')?.addEventListener('click', () => speakNow(orig, origLang));
   log.append(el); log.scrollTop = log.scrollHeight;
@@ -109,8 +124,10 @@ function initFace() {
     const send = async text => {
       if (!text.trim()) return;
       const from = $('.lang', me).value, to = $('.lang', other).value;
+      text = normalize(text);
       const tr = await translate(text, from, to);
-      addMsg($('.log', me), {main: text, orig: tr, mine: true, lang: from, origLang: to});
+      const check = await meaningCheck(tr, to, from, text);
+      addMsg($('.log', me), {main: text, orig: tr, mine: true, lang: from, origLang: to, check});
       addMsg($('.log', other), {main: tr, orig: text, mine: false, lang: to, origLang: from});
       speak(tr, to);
     };
@@ -134,10 +151,11 @@ function initRoom() {
   $('#leave').onclick = () => { room.peer?.destroy(); location.hash = 'room'; location.reload(); };
   const log = $('#roomLog'), inp = $('#roomInp');
   const send = async text => {
-    text = text.trim(); if (!text) return;
+    text = normalize(text.trim()); if (!text) return;
     const from = room.me.lang, to = room.partner?.lang;
     const tr = to ? await translate(text, from, to) : '';
-    addMsg(log, {main: text, orig: tr, mine: true, lang: from, origLang: to});
+    const check = tr ? await meaningCheck(tr, to, from, text) : '';
+    addMsg(log, {main: text, orig: tr, mine: true, lang: from, origLang: to, check});
     if (room.conn?.open) room.conn.send({t: 'msg', text, from, to, tr});
     else addMsg(log, {sys: true, main: 'Not connected yet. Your message will not reach the other person.'});
   };

@@ -23,7 +23,8 @@ export default {
       body: JSON.stringify({
         model: env.MODEL || MODEL,
         max_tokens: 1024,
-        system: 'You are a live interpreter between a small business owner and their customer. Translate the user text naturally and politely, keeping numbers, prices, units and product names exact. Reply with only the translation, nothing else.',
+        temperature: 0,
+        system: 'You are a live interpreter between a small business owner and their customer. Translate the user text faithfully and politely, keeping the exact meaning, numbers, prices, units and product names. Always use the same standard business wording for the same meaning, whatever the source language. Do not add or drop information. Reply with only the translation, nothing else.',
         messages: [{role: 'user', content: `Translate from ${from || 'auto-detect'} to ${to}:\n\n${text}`}],
       }),
     });

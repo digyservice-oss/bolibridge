@@ -3,6 +3,7 @@
  "workerUrl": "",
  "voiceMode": "auto",
  "voiceRate": 0.95,
+ "meaningCheck": true,
  "languages": [
   {
    "name": "हिन्दी (Hindi)",
