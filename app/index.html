@@ -19,7 +19,7 @@
     <button data-mode="room">🔗 <span>Remote room</span></button>
     <button data-mode="text">💬 <span>Text</span></button>
   </div>
-  <label class="tgl" title="Speak translations out loud"><input type="checkbox" id="autoSpeak" checked> 🔊</label>
+  <label class="tgl" title="Voiceover: read every translation out loud"><input type="checkbox" id="autoSpeak" checked> 🔊</label>
 </header>
 <div id="warn" class="warn" hidden></div>
 
@@ -62,12 +62,13 @@
 <!-- TEXT -->
 <main id="text" class="mode">
   <div class="tx">
-    <div class="txbox"><select id="tFrom" class="lang"></select><textarea id="tIn" placeholder="Type or paste your customer's message…"></textarea><div class="row"><button id="tMic">🎙️ Speak</button><button id="tGo" class="big">Translate →</button></div></div>
+    <div class="txbox"><select id="tFrom" class="lang"></select><textarea id="tIn" placeholder="Type or paste your customer's message…"></textarea><div class="row"><button id="tMic">🎙️ Speak</button><button id="tSpeakIn">🔊 Listen</button><button id="tGo" class="big">Translate →</button></div></div>
     <button id="tSwap" class="swap" title="Swap">⇄</button>
     <div class="txbox"><select id="tTo" class="lang"></select><textarea id="tOut" readonly placeholder="Translation"></textarea><div class="row"><button id="tSpeak">🔊 Listen</button><button id="tCopy">📋 Copy</button></div></div>
   </div>
 </main>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="../assets/voice.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

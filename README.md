@@ -10,6 +10,7 @@
 | `content/site.json` | All website text, colours, pricing, FAQ |
 | `content/languages.json` | Languages (68: all 22 official Indian languages + world languages) + translation engine |
 | `admin/` | Admin panel (Sveltia CMS): open `/admin/`, sign in with a GitHub fine-grained token (this repo, Contents: read and write) |
+| `assets/voice.js` | Voiceover: reads every message aloud (phone voice, else online voice) |
 | `worker/` | Optional Pro engine: Cloudflare Worker that translates with Claude |
 
 ## How it works

@@ -24,16 +24,21 @@
         "lang": "हिन्दी",
         "text": "नमस्ते! इस कपड़े की 500 मीटर की कीमत क्या होगी?",
         "heard": "你好！这种布料500米多少钱？",
-        "heardLang": "中文"
+        "heardLang": "中文",
+        "voice": "hi-IN",
+        "heardVoice": "zh-CN"
       },
       {
         "side": "right",
         "lang": "中文",
         "text": "每米3美元，十天内可以发货。",
         "heard": "हर मीटर 3 डॉलर, दस दिन में डिलीवरी हो जाएगी।",
-        "heardLang": "हिन्दी"
+        "heardLang": "हिन्दी",
+        "voice": "zh-CN",
+        "heardVoice": "hi-IN"
       }
-    ]
+    ],
+    "demoButton": "🔊 Listen to the demo"
   },
   "stats": [
     {
@@ -125,8 +130,8 @@
   "features": [
     {
       "icon": "⚡",
-      "title": "Real time",
-      "text": "Live listening with instant translation and natural speech output."
+      "title": "Voiceover in every language",
+      "text": "Every message is read out loud in the listener's language, and you can replay any line with 🔊. Works even when the phone has no voice for that language."
     },
     {
       "icon": "🇮🇳",

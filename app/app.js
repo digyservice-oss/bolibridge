@@ -39,21 +39,11 @@ async function translate(text, from, to) {
   return out;
 }
 
-/* ---------- speech out ---------- */
-let voices = [];
-const loadVoices = () => voices = speechSynthesis?.getVoices?.() || [];
-if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-function speak(text, code) {
-  if (!('speechSynthesis' in window) || !$('#autoSpeak').checked && !speak.force) return;
-  const tag = langBy(code).speech;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = tag;
-  const v = voices.find(v => v.lang.replace('_', '-') === tag) || voices.find(v => v.lang.toLowerCase().startsWith(tag.split('-')[0] + '-') || v.lang.toLowerCase() === tag.split('-')[0]);
-  if (v) u.voice = v;
-  else if (voices.length && !speak.missing?.has(tag)) { (speak.missing ||= new Set()).add(tag); warn(`This device has no ${langBy(code).name} voice, so the translation is shown as text. Install the voice in phone settings (Text-to-speech) to hear it.`); }
-  u.rate = .95;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+/* ---------- speech out (voiceover for every message) ---------- */
+function speak(text, id) {
+  if (!$('#autoSpeak').checked && !speak.force) return;
+  const l = langBy(id);
+  BBVoice.speak(text, l.speech, l.code, {mode: CFG.voiceMode || 'auto', rate: CFG.voiceRate || .95});
 }
 const speakNow = (t, c) => { speak.force = true; speak(t, c); speak.force = false; };
 
@@ -62,7 +52,7 @@ let activeRec = null;
 function listen(code, btn, onInterim, onFinal) {
   if (!SR) { warn('Voice input is not supported in this browser. Use Chrome on Android or desktop, or type instead.'); return; }
   if (activeRec) { activeRec.stop(); return; }
-  speechSynthesis?.cancel();
+  BBVoice.stop();
   const r = new SR();
   r.lang = langBy(code).speech; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
   let final = '';
@@ -86,11 +76,12 @@ function fillLangs(sel, def) {
   sel.innerHTML = groups.map(g => `<optgroup label="${esc(label[g] || g)}">${CFG.languages.filter(l => (l.group || 'Languages') === g).map(l => `<option value="${l.id || l.code}">${esc(l.name)}</option>`).join('')}</optgroup>`).join('');
   sel.value = langBy(def).id || langBy(def).code;
 }
-function addMsg(log, {main, orig, who, mine, sys, lang}) {
+function addMsg(log, {main, orig, who, mine, sys, lang, origLang}) {
   const el = document.createElement('div');
   el.className = 'msg ' + (sys ? 'sys' : mine ? 'mine' : 'theirs');
-  el.innerHTML = sys ? esc(main) : `${who ? `<div class="who">${esc(who)}</div>` : ''}<div class="main">${esc(main)}<button class="spk" title="Play">🔊</button></div>${orig ? `<div class="orig">${esc(orig)}</div>` : ''}`;
+  el.innerHTML = sys ? esc(main) : `${who ? `<div class="who">${esc(who)}</div>` : ''}<div class="main">${esc(main)}<button class="spk" title="Listen">🔊</button></div>${orig ? `<div class="orig">${esc(orig)}${origLang ? '<button class="spk o" title="Listen">🔊</button>' : ''}</div>` : ''}`;
   el.querySelector('.spk')?.addEventListener('click', () => speakNow(main, lang));
+  el.querySelector('.spk.o')?.addEventListener('click', () => speakNow(orig, origLang));
   log.append(el); log.scrollTop = log.scrollHeight;
   return el;
 }
@@ -119,8 +110,8 @@ function initFace() {
       if (!text.trim()) return;
       const from = $('.lang', me).value, to = $('.lang', other).value;
       const tr = await translate(text, from, to);
-      addMsg($('.log', me), {main: text, orig: tr, mine: true, lang: from});
-      addMsg($('.log', other), {main: tr, orig: text, mine: false, lang: to});
+      addMsg($('.log', me), {main: text, orig: tr, mine: true, lang: from, origLang: to});
+      addMsg($('.log', other), {main: tr, orig: text, mine: false, lang: to, origLang: from});
       speak(tr, to);
     };
     const inp = $('.inp', me);
@@ -146,7 +137,7 @@ function initRoom() {
     text = text.trim(); if (!text) return;
     const from = room.me.lang, to = room.partner?.lang;
     const tr = to ? await translate(text, from, to) : '';
-    addMsg(log, {main: text, orig: tr, mine: true, lang: from});
+    addMsg(log, {main: text, orig: tr, mine: true, lang: from, origLang: to});
     if (room.conn?.open) room.conn.send({t: 'msg', text, from, to, tr});
     else addMsg(log, {sys: true, main: 'Not connected yet. Your message will not reach the other person.'});
   };
@@ -184,7 +175,7 @@ function startRoom(host, code) {
         addMsg(log, {sys: true, main: `${d.name} joined. They speak ${langBy(d.lang).name}. Start talking!`});
       } else if (d.t === 'msg') {
         const text = d.to === room.me.lang && d.tr ? d.tr : await translate(d.text, d.from, room.me.lang);
-        addMsg(log, {main: text, orig: d.text, who: room.partner?.name, mine: false, lang: room.me.lang});
+        addMsg(log, {main: text, orig: d.text, who: room.partner?.name, mine: false, lang: room.me.lang, origLang: d.from});
         speak(text, room.me.lang);
       }
     });
@@ -205,11 +196,13 @@ function initText() {
     store.set('tFrom', $('#tFrom').value); store.set('tTo', $('#tTo').value);
     $('#tOut').value = '…';
     $('#tOut').value = await translate($('#tIn').value, $('#tFrom').value, $('#tTo').value);
+    speak($('#tOut').value, $('#tTo').value);
   };
   $('#tGo').onclick = go;
   $('#tIn').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) go(); };
   $('#tSwap').onclick = () => { const f = $('#tFrom').value; $('#tFrom').value = $('#tTo').value; $('#tTo').value = f; [$('#tIn').value, $('#tOut').value] = [$('#tOut').value, $('#tIn').value]; };
   $('#tSpeak').onclick = () => speakNow($('#tOut').value, $('#tTo').value);
+  $('#tSpeakIn').onclick = () => speakNow($('#tIn').value, $('#tFrom').value);
   $('#tCopy').onclick = () => navigator.clipboard?.writeText($('#tOut').value);
   $('#tMic').onclick = e => listen($('#tFrom').value, e.currentTarget, t => t && ($('#tIn').value = t), t => { $('#tIn').value = t; go(); });
 }

@@ -1,6 +1,8 @@
 {
  "translateEngine": "free",
  "workerUrl": "",
+ "voiceMode": "auto",
+ "voiceRate": 0.95,
  "languages": [
   {
    "name": "हिन्दी (Hindi)",

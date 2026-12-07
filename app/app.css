@@ -33,6 +33,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--p)}
 .msg .main{font-size:1.08rem;font-weight:500}
 .msg .orig{font-size:.8rem;color:var(--mut);margin-top:5px}
 .msg .who{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.msg .spk.o{font-size:.75rem}
 .msg .spk{border:0;background:none;font-size:.85rem;margin-left:6px;opacity:.7}
 .msg.sys{align-self:center;font-size:.8rem;color:var(--mut);background:none;border:0}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}

@@ -42,6 +42,7 @@ collections:
               - {label: Subtitle, name: subtitle, widget: text}
               - {label: Main button, name: ctaPrimary, widget: string}
               - {label: Second button, name: ctaSecondary, widget: string}
+              - {label: Demo voiceover button, name: demoButton, widget: string, required: false}
               - label: Demo chat bubbles
                 name: demo
                 widget: list
@@ -52,6 +53,8 @@ collections:
                   - {label: Spoken text, name: text, widget: string}
                   - {label: Heard language label, name: heardLang, widget: string}
                   - {label: Heard text, name: heard, widget: string}
+                  - {label: "Spoken voice code (e.g. hi-IN)", name: voice, widget: string, required: false}
+                  - {label: "Heard voice code (e.g. zh-CN)", name: heardVoice, widget: string, required: false}
           - label: Stats
             name: stats
             widget: list
@@ -116,6 +119,8 @@ collections:
         fields:
           - {label: "Translation engine (free = no key needed, worker = Claude AI via your Worker URL)", name: translateEngine, widget: select, options: [free, worker], default: free}
           - {label: Worker URL (only for worker engine), name: workerUrl, widget: string, required: false}
+          - {label: "Voiceover (auto = phone voice, else online voice; device = phone only; cloud = always online voice)", name: voiceMode, widget: select, options: [auto, device, cloud], default: auto}
+          - {label: "Voice speed (0.5 slow to 1.5 fast)", name: voiceRate, widget: number, value_type: float, min: 0.5, max: 1.5, step: 0.05, default: 0.95}
           - label: Languages
             name: languages
             widget: list
