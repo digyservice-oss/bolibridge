@@ -100,8 +100,8 @@ function initFace() {
   const sides = [A, B];
   fillLangs($('.lang', A), store.get('faceA', 'hi-IN'));
   fillLangs($('.lang', B), store.get('faceB', 'zh-CN'));
-  if (store.get('flip', '1') === '1') B.classList.add('flipped');
-  $('.flip', B).onclick = () => { B.classList.toggle('flipped'); store.set('flip', B.classList.contains('flipped') ? '1' : '0'); };
+  if (store.get('flip2', '0') === '1') B.classList.add('flipped');
+  $('.flip', B).onclick = () => { B.classList.toggle('flipped'); store.set('flip2', B.classList.contains('flipped') ? '1' : '0'); };
   $('.lang', A).onchange = e => store.set('faceA', e.target.value);
   $('.lang', B).onchange = e => store.set('faceB', e.target.value);
   sides.forEach((me, i) => {
