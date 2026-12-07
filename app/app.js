@@ -16,6 +16,13 @@ async function translate(text, from, to) {
   const fromName = langBy(from).name, toName = langBy(to).name;
   from = langBy(from).code; to = langBy(to).code;
   if (!text || from === to) return text;
+  // Indian <-> Indian (e.g. Hindi -> Bangla): direct translation often copies look-alike words
+  // (पैसे -> পয়সা instead of টাকা). Going through English gives the natural meaning.
+  const indian = c => CFG.languages.some(l => l.code === c && l.group === 'India');
+  if (CFG.pivotIndian !== false && from !== 'en' && to !== 'en' && indian(from) && indian(to) && CFG.translateEngine !== 'worker') {
+    const en = await translate(text, from, 'en');
+    return translate(en, 'en', to);
+  }
   const key = `${from}|${to}|${text}`;
   if (cache.has(key)) return cache.get(key);
   let out = null;
