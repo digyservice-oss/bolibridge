@@ -34,13 +34,15 @@ async function translate(text, from, to) {
   } catch (e) { console.warn('worker failed', e); }
   if (!out && CFG.translateEngine === 'google' && CFG.googleApiKey) try {
     // Official Google Cloud Translation API (key restricted to this website in Google Cloud)
-    const r = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(CFG.googleApiKey)}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({q: text, source: from, target: to, format: 'text', model: 'nmt'})});
+    const r = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(CFG.googleApiKey)}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({q: text, ...(from === 'en' ? {} : {source: from}), target: to, format: 'text', model: 'nmt'})});
     const d = await r.json();
     out = d?.data?.translations?.[0]?.translatedText;
     if (!out) console.warn('google api', d?.error?.message);
   } catch (e) { console.warn('google api failed', e); }
   if (!out) try {
-    const u = `https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=${encodeURIComponent(from)}&tl=${encodeURIComponent(to)}&q=${encodeURIComponent(text)}`;
+    // English side: auto-detect, so Hinglish like "mujhe paise chahiye" is understood as Hindi, not spelled out
+    const sl = from === 'en' ? 'auto' : from;
+    const u = `https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(to)}&q=${encodeURIComponent(text)}`;
     const d = await fetch(u).then(r => r.json());
     out = d[0].map(x => x[0]).join('');
   } catch (e) { console.warn('free engine failed', e); }
