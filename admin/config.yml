@@ -1,0 +1,126 @@
+# Admin panel (Sveltia CMS). Open /admin/ on the live site, sign in with a GitHub token (Contents: read and write).
+backend:
+  name: github
+  repo: digyservice-oss/bolibridge
+  branch: main
+  commit_messages:
+    update: "Admin: update {{slug}}"
+media_folder: assets/uploads
+public_folder: /assets/uploads
+collections:
+  - name: site
+    label: "🌉 Website"
+    files:
+      - name: site
+        label: Landing page (all text, prices, FAQ, colours)
+        file: content/site.json
+        format: json
+        fields:
+          - label: Brand
+            name: brand
+            widget: object
+            fields:
+              - {label: Name, name: name, widget: string}
+              - {label: Tagline, name: tagline, widget: string}
+              - {label: Logo emoji, name: logoEmoji, widget: string}
+              - {label: Main colour, name: primaryColor, widget: color}
+              - {label: Accent colour, name: accentColor, widget: color}
+              - {label: Contact email, name: contactEmail, widget: string}
+              - {label: "WhatsApp number (with country code, optional)", name: whatsapp, widget: string, required: false}
+          - label: SEO
+            name: seo
+            widget: object
+            fields:
+              - {label: Page title, name: title, widget: string}
+              - {label: Description, name: description, widget: text}
+          - label: Hero (top section)
+            name: hero
+            widget: object
+            fields:
+              - {label: Small badge, name: badge, widget: string}
+              - {label: "Headline (new line = new line, last line gets colour)", name: title, widget: text}
+              - {label: Subtitle, name: subtitle, widget: text}
+              - {label: Main button, name: ctaPrimary, widget: string}
+              - {label: Second button, name: ctaSecondary, widget: string}
+              - label: Demo chat bubbles
+                name: demo
+                widget: list
+                summary: "{{fields.lang}} → {{fields.heardLang}}"
+                fields:
+                  - {label: Side, name: side, widget: select, options: [left, right]}
+                  - {label: Spoken language label, name: lang, widget: string}
+                  - {label: Spoken text, name: text, widget: string}
+                  - {label: Heard language label, name: heardLang, widget: string}
+                  - {label: Heard text, name: heard, widget: string}
+          - label: Stats
+            name: stats
+            widget: list
+            summary: "{{fields.value}} {{fields.label}}"
+            fields: [{label: Value, name: value, widget: string}, {label: Label, name: label, widget: string}]
+          - label: How it works steps
+            name: steps
+            widget: list
+            summary: "{{fields.icon}} {{fields.title}}"
+            fields: [{label: Icon (emoji), name: icon, widget: string}, {label: Title, name: title, widget: string}, {label: Text, name: text, widget: text}]
+          - label: Modes
+            name: modes
+            widget: list
+            summary: "{{fields.icon}} {{fields.title}}"
+            fields: [{label: Icon (emoji), name: icon, widget: string}, {label: Title, name: title, widget: string}, {label: Text, name: text, widget: text}, {label: Link, name: link, widget: string}]
+          - label: Business use cases
+            name: usecases
+            widget: list
+            summary: "{{fields.icon}} {{fields.title}}"
+            fields: [{label: Icon (emoji), name: icon, widget: string}, {label: Title, name: title, widget: string}, {label: Text, name: text, widget: text}]
+          - label: Features
+            name: features
+            widget: list
+            summary: "{{fields.icon}} {{fields.title}}"
+            fields: [{label: Icon (emoji), name: icon, widget: string}, {label: Title, name: title, widget: string}, {label: Text, name: text, widget: text}]
+          - label: Pricing plans
+            name: pricing
+            widget: list
+            summary: "{{fields.name}} {{fields.price}}"
+            fields:
+              - {label: Plan name, name: name, widget: string}
+              - {label: Price, name: price, widget: string}
+              - {label: Period, name: period, widget: string, required: false}
+              - {label: Features, name: features, widget: list}
+              - {label: Button text, name: cta, widget: string}
+              - {label: Highlight this plan, name: highlight, widget: boolean, default: false}
+          - label: FAQ
+            name: faq
+            widget: list
+            summary: "{{fields.q}}"
+            fields: [{label: Question, name: q, widget: string}, {label: Answer, name: a, widget: text}]
+          - label: Bottom call to action
+            name: cta
+            widget: object
+            fields: [{label: Title, name: title, widget: string}, {label: Button, name: button, widget: string}]
+          - label: Footer
+            name: footer
+            widget: object
+            fields:
+              - {label: Text, name: text, widget: string}
+              - label: Links
+                name: links
+                widget: list
+                fields: [{label: Label, name: label, widget: string}, {label: URL, name: url, widget: string}]
+  - name: app
+    label: "🗣️ Translator app"
+    files:
+      - name: languages
+        label: Languages and translation engine
+        file: content/languages.json
+        format: json
+        fields:
+          - {label: "Translation engine (free = no key needed, worker = Claude AI via your Worker URL)", name: translateEngine, widget: select, options: [free, worker], default: free}
+          - {label: Worker URL (only for worker engine), name: workerUrl, widget: string, required: false}
+          - label: Languages
+            name: languages
+            widget: list
+            summary: "{{fields.name}} ({{fields.code}})"
+            fields:
+              - {label: Name shown, name: name, widget: string}
+              - {label: "Speech code (e.g. hi-IN, zh-CN)", name: speech, widget: string}
+              - {label: "Translate code (e.g. hi, zh-CN)", name: code, widget: string}

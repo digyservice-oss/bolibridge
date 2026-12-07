@@ -1,0 +1,225 @@
+// BoliBridge translator app: face-to-face, remote room (PeerJS, phone to phone) and text modes.
+// Speech: browser Web Speech API. Translation: content/languages.json -> translateEngine ("free" or "worker").
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let CFG = {languages: []};
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const store = {get: (k, d) => localStorage.getItem('bb.' + k) ?? d, set: (k, v) => localStorage.setItem('bb.' + k, v)};
+const langBy = code => CFG.languages.find(l => l.code === code) || CFG.languages[0];
+
+function warn(msg) { const w = $('#warn'); w.textContent = msg; w.hidden = false; }
+
+/* ---------- translation ---------- */
+const cache = new Map();
+async function translate(text, from, to) {
+  text = text.trim();
+  if (!text || from === to) return text;
+  const key = `${from}|${to}|${text}`;
+  if (cache.has(key)) return cache.get(key);
+  let out = null;
+  try {
+    if (CFG.translateEngine === 'worker' && CFG.workerUrl) {
+      const r = await fetch(CFG.workerUrl, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({text, from: langBy(from).name, to: langBy(to).name})});
+      out = (await r.json()).translation;
+    }
+  } catch (e) { console.warn('worker failed', e); }
+  if (!out) try {
+    const u = `https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=${encodeURIComponent(from)}&tl=${encodeURIComponent(to)}&q=${encodeURIComponent(text)}`;
+    const d = await fetch(u).then(r => r.json());
+    out = d[0].map(x => x[0]).join('');
+  } catch (e) { console.warn('free engine failed', e); }
+  if (!out) try {
+    const d = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`).then(r => r.json());
+    out = d.responseData.translatedText;
+  } catch (e) { console.warn('fallback failed', e); }
+  if (!out) { warn('Translation failed. Check your internet connection.'); return text; }
+  cache.set(key, out);
+  return out;
+}
+
+/* ---------- speech out ---------- */
+let voices = [];
+const loadVoices = () => voices = speechSynthesis?.getVoices?.() || [];
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function speak(text, code) {
+  if (!('speechSynthesis' in window) || !$('#autoSpeak').checked && !speak.force) return;
+  const tag = langBy(code).speech;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = tag;
+  const v = voices.find(v => v.lang.replace('_', '-') === tag) || voices.find(v => v.lang.toLowerCase().startsWith(tag.split('-')[0]));
+  if (v) u.voice = v;
+  u.rate = .95;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+const speakNow = (t, c) => { speak.force = true; speak(t, c); speak.force = false; };
+
+/* ---------- speech in ---------- */
+let activeRec = null;
+function listen(code, btn, onInterim, onFinal) {
+  if (!SR) { warn('Voice input is not supported in this browser. Use Chrome on Android or desktop, or type instead.'); return; }
+  if (activeRec) { activeRec.stop(); return; }
+  speechSynthesis?.cancel();
+  const r = new SR();
+  r.lang = langBy(code).speech; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  let final = '';
+  r.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      e.results[i].isFinal ? final += t : interim += t;
+    }
+    onInterim?.(final + interim);
+  };
+  r.onerror = e => { if (e.error === 'not-allowed') warn('Microphone permission denied. Allow mic access and try again.'); else if (e.error !== 'no-speech' && e.error !== 'aborted') warn('Voice error: ' + e.error); };
+  r.onend = () => { btn.classList.remove('rec'); activeRec = null; onInterim?.(''); if (final.trim()) onFinal(final.trim()); };
+  btn.classList.add('rec'); activeRec = r; r.start();
+}
+
+/* ---------- UI helpers ---------- */
+function fillLangs(sel, def) {
+  sel.innerHTML = CFG.languages.map(l => `<option value="${l.code}">${esc(l.name)}</option>`).join('');
+  sel.value = def;
+}
+function addMsg(log, {main, orig, who, mine, sys, lang}) {
+  const el = document.createElement('div');
+  el.className = 'msg ' + (sys ? 'sys' : mine ? 'mine' : 'theirs');
+  el.innerHTML = sys ? esc(main) : `${who ? `<div class="who">${esc(who)}</div>` : ''}<div class="main">${esc(main)}<button class="spk" title="Play">🔊</button></div>${orig ? `<div class="orig">${esc(orig)}</div>` : ''}`;
+  el.querySelector('.spk')?.addEventListener('click', () => speakNow(main, lang));
+  log.append(el); log.scrollTop = log.scrollHeight;
+  return el;
+}
+function interimBubble(log) {
+  let el = null;
+  return t => {
+    if (!t) { el?.remove(); el = null; return; }
+    if (!el) { el = document.createElement('div'); el.className = 'msg mine interim'; log.append(el); }
+    el.textContent = t; log.scrollTop = log.scrollHeight;
+  };
+}
+
+/* ---------- face to face ---------- */
+function initFace() {
+  const A = $('#pA'), B = $('#pB');
+  const sides = [A, B];
+  fillLangs($('.lang', A), store.get('faceA', 'hi'));
+  fillLangs($('.lang', B), store.get('faceB', 'zh-CN'));
+  if (store.get('flip', '1') === '1') B.classList.add('flipped');
+  $('.flip', B).onclick = () => { B.classList.toggle('flipped'); store.set('flip', B.classList.contains('flipped') ? '1' : '0'); };
+  $('.lang', A).onchange = e => store.set('faceA', e.target.value);
+  $('.lang', B).onchange = e => store.set('faceB', e.target.value);
+  sides.forEach((me, i) => {
+    const other = sides[1 - i];
+    const send = async text => {
+      if (!text.trim()) return;
+      const from = $('.lang', me).value, to = $('.lang', other).value;
+      const tr = await translate(text, from, to);
+      addMsg($('.log', me), {main: text, orig: tr, mine: true, lang: from});
+      addMsg($('.log', other), {main: tr, orig: text, mine: false, lang: to});
+      speak(tr, to);
+    };
+    const inp = $('.inp', me);
+    $('.send', me).onclick = () => { send(inp.value); inp.value = ''; };
+    inp.onkeydown = e => { if (e.key === 'Enter') { send(inp.value); inp.value = ''; } };
+    const show = interimBubble($('.log', me));
+    $('.mic', me).onclick = e => listen($('.lang', me).value, e.currentTarget, show, send);
+  });
+}
+
+/* ---------- remote room ---------- */
+const room = {peer: null, conn: null, me: {}, partner: null, code: ''};
+function roomLink(code) { return location.href.split('#')[0] + '#room=' + code; }
+function initRoom() {
+  fillLangs($('#roomLang'), store.get('roomLang', 'hi'));
+  $('#myName').value = store.get('name', '');
+  $('#createRoom').onclick = () => startRoom(true);
+  $('#joinRoom').onclick = () => startRoom(false, $('#joinCode').value.trim().toUpperCase());
+  $('#copyLink').onclick = async () => { await navigator.clipboard?.writeText(roomLink(room.code)); $('#copyLink').textContent = '✅ Copied'; setTimeout(() => $('#copyLink').textContent = '📋 Copy link', 1500); };
+  $('#leave').onclick = () => { room.peer?.destroy(); location.hash = 'room'; location.reload(); };
+  const log = $('#roomLog'), inp = $('#roomInp');
+  const send = async text => {
+    text = text.trim(); if (!text) return;
+    const from = room.me.lang, to = room.partner?.lang;
+    const tr = to ? await translate(text, from, to) : '';
+    addMsg(log, {main: text, orig: tr, mine: true, lang: from});
+    if (room.conn?.open) room.conn.send({t: 'msg', text, from, to, tr});
+    else addMsg(log, {sys: true, main: 'Not connected yet. Your message will not reach the other person.'});
+  };
+  $('#roomSend').onclick = () => { send(inp.value); inp.value = ''; };
+  inp.onkeydown = e => { if (e.key === 'Enter') { send(inp.value); inp.value = ''; } };
+  const show = interimBubble(log);
+  $('#roomMic').onclick = e => listen(room.me.lang, e.currentTarget, show, send);
+  const m = location.hash.match(/room=([A-Z0-9]+)/i);
+  if (m) $('#joinCode').value = m[1].toUpperCase();
+}
+function startRoom(host, code) {
+  if (typeof Peer === 'undefined') return warn('Could not load the room service. Check your internet connection.');
+  if (!host && !code) return warn('Enter a room code first.');
+  room.me = {name: $('#myName').value.trim() || 'Guest', lang: $('#roomLang').value};
+  store.set('name', room.me.name); store.set('roomLang', room.me.lang);
+  room.code = code || Math.random().toString(36).slice(2, 8).toUpperCase();
+  const log = $('#roomLog');
+  $('#setup').hidden = true; $('#live').hidden = false;
+  $('#code').textContent = room.code;
+  $('#waLink').href = 'https://wa.me/?text=' + encodeURIComponent(`Let's talk on BoliBridge. I speak ${langBy(room.me.lang).name}, you'll hear me in your language. Join: ${roomLink(room.code)}`);
+  const status = (t, ok) => { $('#status').textContent = t; $('#status').className = 'st' + (ok ? ' ok' : ''); };
+  const id = 'bolibridge-' + room.code;
+  room.peer = host ? new Peer(id) : new Peer();
+  room.peer.on('error', e => {
+    if (e.type === 'unavailable-id') status('That room code is busy. Leave and create a new one.');
+    else if (e.type === 'peer-unavailable') status('Room not found. Check the code, or ask the host to open the room.');
+    else status('Connection problem: ' + e.type);
+  });
+  const wire = c => {
+    room.conn = c;
+    c.on('open', () => { c.send({t: 'hello', ...room.me}); });
+    c.on('data', async d => {
+      if (d.t === 'hello') {
+        room.partner = d; status(`Connected with ${d.name} · ${langBy(d.lang).name}`, true);
+        addMsg(log, {sys: true, main: `${d.name} joined. They speak ${langBy(d.lang).name}. Start talking!`});
+      } else if (d.t === 'msg') {
+        const text = d.to === room.me.lang && d.tr ? d.tr : await translate(d.text, d.from, room.me.lang);
+        addMsg(log, {main: text, orig: d.text, who: room.partner?.name, mine: false, lang: room.me.lang});
+        speak(text, room.me.lang);
+      }
+    });
+    c.on('close', () => { status('The other person left.'); addMsg(log, {sys: true, main: 'Connection closed.'}); });
+  };
+  room.peer.on('open', () => {
+    if (host) { status('Waiting for the other person… share the link.'); history.replaceState(null, '', '#room=' + room.code); }
+    else { status('Connecting…'); wire(room.peer.connect(id, {reliable: true})); }
+  });
+  room.peer.on('connection', c => { if (room.conn?.open) return c.close(); wire(c); });
+}
+
+/* ---------- text ---------- */
+function initText() {
+  fillLangs($('#tFrom'), store.get('tFrom', 'zh-CN'));
+  fillLangs($('#tTo'), store.get('tTo', 'hi'));
+  const go = async () => {
+    store.set('tFrom', $('#tFrom').value); store.set('tTo', $('#tTo').value);
+    $('#tOut').value = '…';
+    $('#tOut').value = await translate($('#tIn').value, $('#tFrom').value, $('#tTo').value);
+  };
+  $('#tGo').onclick = go;
+  $('#tIn').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) go(); };
+  $('#tSwap').onclick = () => { const f = $('#tFrom').value; $('#tFrom').value = $('#tTo').value; $('#tTo').value = f; [$('#tIn').value, $('#tOut').value] = [$('#tOut').value, $('#tIn').value]; };
+  $('#tSpeak').onclick = () => speakNow($('#tOut').value, $('#tTo').value);
+  $('#tCopy').onclick = () => navigator.clipboard?.writeText($('#tOut').value);
+  $('#tMic').onclick = e => listen($('#tFrom').value, e.currentTarget, t => t && ($('#tIn').value = t), t => { $('#tIn').value = t; go(); });
+}
+
+/* ---------- tabs + boot ---------- */
+function setMode(m) {
+  document.querySelectorAll('.mode').forEach(x => x.classList.toggle('on', x.id === m));
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { setMode(b.dataset.mode); if (!location.hash.includes('room=')) history.replaceState(null, '', '#' + b.dataset.mode); });
+(async () => {
+  CFG = await fetch('../content/languages.json', {cache: 'no-cache'}).then(r => r.json());
+  initFace(); initRoom(); initText();
+  const h = location.hash.slice(1);
+  setMode(h.startsWith('room') ? 'room' : ['face', 'text'].includes(h) ? h : 'face');
+  if (!SR) warn('Voice input works best in Chrome (Android or desktop). You can still type in this browser.');
+})();
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['face', 'text', 'room'].includes(h)) setMode(h); });

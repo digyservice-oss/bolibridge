@@ -1,0 +1,7 @@
+name = "bolibridge-translate"
+main = "translate.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Comma separated list of sites allowed to call this worker, or * for any
+ALLOWED_ORIGINS = "*"

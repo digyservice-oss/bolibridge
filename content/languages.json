@@ -1,0 +1,31 @@
+{
+  "translateEngine": "free",
+  "workerUrl": "",
+  "languages": [
+    {"name": "हिन्दी (Hindi)", "speech": "hi-IN", "code": "hi"},
+    {"name": "English", "speech": "en-IN", "code": "en"},
+    {"name": "中文 (Chinese)", "speech": "zh-CN", "code": "zh-CN"},
+    {"name": "বাংলা (Bengali)", "speech": "bn-IN", "code": "bn"},
+    {"name": "தமிழ் (Tamil)", "speech": "ta-IN", "code": "ta"},
+    {"name": "తెలుగు (Telugu)", "speech": "te-IN", "code": "te"},
+    {"name": "मराठी (Marathi)", "speech": "mr-IN", "code": "mr"},
+    {"name": "ગુજરાતી (Gujarati)", "speech": "gu-IN", "code": "gu"},
+    {"name": "ಕನ್ನಡ (Kannada)", "speech": "kn-IN", "code": "kn"},
+    {"name": "മലയാളം (Malayalam)", "speech": "ml-IN", "code": "ml"},
+    {"name": "ਪੰਜਾਬੀ (Punjabi)", "speech": "pa-IN", "code": "pa"},
+    {"name": "اردو (Urdu)", "speech": "ur-PK", "code": "ur"},
+    {"name": "العربية (Arabic)", "speech": "ar-SA", "code": "ar"},
+    {"name": "Español (Spanish)", "speech": "es-ES", "code": "es"},
+    {"name": "Français (French)", "speech": "fr-FR", "code": "fr"},
+    {"name": "Deutsch (German)", "speech": "de-DE", "code": "de"},
+    {"name": "日本語 (Japanese)", "speech": "ja-JP", "code": "ja"},
+    {"name": "한국어 (Korean)", "speech": "ko-KR", "code": "ko"},
+    {"name": "Русский (Russian)", "speech": "ru-RU", "code": "ru"},
+    {"name": "Português (Portuguese)", "speech": "pt-BR", "code": "pt"},
+    {"name": "Bahasa Indonesia", "speech": "id-ID", "code": "id"},
+    {"name": "ไทย (Thai)", "speech": "th-TH", "code": "th"},
+    {"name": "Tiếng Việt (Vietnamese)", "speech": "vi-VN", "code": "vi"},
+    {"name": "Türkçe (Turkish)", "speech": "tr-TR", "code": "tr"},
+    {"name": "नेपाली (Nepali)", "speech": "ne-NP", "code": "ne"}
+  ]
+}
