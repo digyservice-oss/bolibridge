@@ -11,7 +11,7 @@ AddType application/manifest+json .webmanifest
   <FilesMatch "^(sw\.js|.*\.json|.*\.html|manifest\.webmanifest)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  <FilesMatch "\.(png|svg|css|js)$">
+  <FilesMatch "\.(png|svg)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
   Header set Permissions-Policy "microphone=(self)"
