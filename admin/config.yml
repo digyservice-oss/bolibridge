@@ -119,8 +119,10 @@ collections:
           - label: Languages
             name: languages
             widget: list
-            summary: "{{fields.name}} ({{fields.code}})"
+            summary: "{{fields.group}} · {{fields.name}} ({{fields.code}})"
             fields:
               - {label: Name shown, name: name, widget: string}
               - {label: "Speech code (e.g. hi-IN, zh-CN)", name: speech, widget: string}
               - {label: "Translate code (e.g. hi, zh-CN)", name: code, widget: string}
+              - {label: "Unique id (usually same as speech code)", name: id, widget: string, required: false}
+              - {label: Group, name: group, widget: select, options: [India, World], default: World}

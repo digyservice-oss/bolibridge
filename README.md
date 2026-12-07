@@ -8,7 +8,7 @@
 | `index.html`, `assets/` | Landing website (text comes from `content/site.json`) |
 | `app/` | Translator app: **Face to face** (split screen on one phone), **Remote room** (two phones, share link on WhatsApp, direct phone-to-phone via PeerJS/WebRTC), **Text** |
 | `content/site.json` | All website text, colours, pricing, FAQ |
-| `content/languages.json` | Languages (25) + translation engine |
+| `content/languages.json` | Languages (68: all 22 official Indian languages + world languages) + translation engine |
 | `admin/` | Admin panel (Sveltia CMS): open `/admin/`, sign in with a GitHub fine-grained token (this repo, Contents: read and write) |
 | `worker/` | Optional Pro engine: Cloudflare Worker that translates with Claude |
 

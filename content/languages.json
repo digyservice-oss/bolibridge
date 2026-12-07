@@ -1,31 +1,482 @@
 {
-  "translateEngine": "free",
-  "workerUrl": "",
-  "languages": [
-    {"name": "हिन्दी (Hindi)", "speech": "hi-IN", "code": "hi"},
-    {"name": "English", "speech": "en-IN", "code": "en"},
-    {"name": "中文 (Chinese)", "speech": "zh-CN", "code": "zh-CN"},
-    {"name": "বাংলা (Bengali)", "speech": "bn-IN", "code": "bn"},
-    {"name": "தமிழ் (Tamil)", "speech": "ta-IN", "code": "ta"},
-    {"name": "తెలుగు (Telugu)", "speech": "te-IN", "code": "te"},
-    {"name": "मराठी (Marathi)", "speech": "mr-IN", "code": "mr"},
-    {"name": "ગુજરાતી (Gujarati)", "speech": "gu-IN", "code": "gu"},
-    {"name": "ಕನ್ನಡ (Kannada)", "speech": "kn-IN", "code": "kn"},
-    {"name": "മലയാളം (Malayalam)", "speech": "ml-IN", "code": "ml"},
-    {"name": "ਪੰਜਾਬੀ (Punjabi)", "speech": "pa-IN", "code": "pa"},
-    {"name": "اردو (Urdu)", "speech": "ur-PK", "code": "ur"},
-    {"name": "العربية (Arabic)", "speech": "ar-SA", "code": "ar"},
-    {"name": "Español (Spanish)", "speech": "es-ES", "code": "es"},
-    {"name": "Français (French)", "speech": "fr-FR", "code": "fr"},
-    {"name": "Deutsch (German)", "speech": "de-DE", "code": "de"},
-    {"name": "日本語 (Japanese)", "speech": "ja-JP", "code": "ja"},
-    {"name": "한국어 (Korean)", "speech": "ko-KR", "code": "ko"},
-    {"name": "Русский (Russian)", "speech": "ru-RU", "code": "ru"},
-    {"name": "Português (Portuguese)", "speech": "pt-BR", "code": "pt"},
-    {"name": "Bahasa Indonesia", "speech": "id-ID", "code": "id"},
-    {"name": "ไทย (Thai)", "speech": "th-TH", "code": "th"},
-    {"name": "Tiếng Việt (Vietnamese)", "speech": "vi-VN", "code": "vi"},
-    {"name": "Türkçe (Turkish)", "speech": "tr-TR", "code": "tr"},
-    {"name": "नेपाली (Nepali)", "speech": "ne-NP", "code": "ne"}
-  ]
+ "translateEngine": "free",
+ "workerUrl": "",
+ "languages": [
+  {
+   "name": "हिन्दी (Hindi)",
+   "speech": "hi-IN",
+   "code": "hi",
+   "group": "India",
+   "id": "hi-IN"
+  },
+  {
+   "name": "English (India)",
+   "speech": "en-IN",
+   "code": "en",
+   "group": "India",
+   "id": "en-IN"
+  },
+  {
+   "name": "বাংলা (Bengali)",
+   "speech": "bn-IN",
+   "code": "bn",
+   "group": "India",
+   "id": "bn-IN"
+  },
+  {
+   "name": "मराठी (Marathi)",
+   "speech": "mr-IN",
+   "code": "mr",
+   "group": "India",
+   "id": "mr-IN"
+  },
+  {
+   "name": "తెలుగు (Telugu)",
+   "speech": "te-IN",
+   "code": "te",
+   "group": "India",
+   "id": "te-IN"
+  },
+  {
+   "name": "தமிழ் (Tamil)",
+   "speech": "ta-IN",
+   "code": "ta",
+   "group": "India",
+   "id": "ta-IN"
+  },
+  {
+   "name": "ગુજરાતી (Gujarati)",
+   "speech": "gu-IN",
+   "code": "gu",
+   "group": "India",
+   "id": "gu-IN"
+  },
+  {
+   "name": "اردو (Urdu)",
+   "speech": "ur-IN",
+   "code": "ur",
+   "group": "India",
+   "id": "ur-IN"
+  },
+  {
+   "name": "ಕನ್ನಡ (Kannada)",
+   "speech": "kn-IN",
+   "code": "kn",
+   "group": "India",
+   "id": "kn-IN"
+  },
+  {
+   "name": "ଓଡ଼ିଆ (Odia)",
+   "speech": "or-IN",
+   "code": "or",
+   "group": "India",
+   "id": "or-IN"
+  },
+  {
+   "name": "മലയാളം (Malayalam)",
+   "speech": "ml-IN",
+   "code": "ml",
+   "group": "India",
+   "id": "ml-IN"
+  },
+  {
+   "name": "ਪੰਜਾਬੀ (Punjabi)",
+   "speech": "pa-IN",
+   "code": "pa",
+   "group": "India",
+   "id": "pa-IN"
+  },
+  {
+   "name": "অসমীয়া (Assamese)",
+   "speech": "as-IN",
+   "code": "as",
+   "group": "India",
+   "id": "as-IN"
+  },
+  {
+   "name": "मैथिली (Maithili)",
+   "speech": "mai-IN",
+   "code": "mai",
+   "group": "India",
+   "id": "mai-IN"
+  },
+  {
+   "name": "ᱥᱟᱱᱛᱟᱲᱤ (Santali)",
+   "speech": "sat-IN",
+   "code": "sat",
+   "group": "India",
+   "id": "sat-IN"
+  },
+  {
+   "name": "कॉशुर / كٲشُر (Kashmiri)",
+   "speech": "ks-IN",
+   "code": "ks",
+   "group": "India",
+   "id": "ks-IN"
+  },
+  {
+   "name": "नेपाली (Nepali)",
+   "speech": "ne-NP",
+   "code": "ne",
+   "group": "India",
+   "id": "ne-NP"
+  },
+  {
+   "name": "سنڌي (Sindhi)",
+   "speech": "sd-IN",
+   "code": "sd",
+   "group": "India",
+   "id": "sd-IN"
+  },
+  {
+   "name": "कोंकणी (Konkani)",
+   "speech": "kok-IN",
+   "code": "gom",
+   "group": "India",
+   "id": "kok-IN"
+  },
+  {
+   "name": "डोगरी (Dogri)",
+   "speech": "doi-IN",
+   "code": "doi",
+   "group": "India",
+   "id": "doi-IN"
+  },
+  {
+   "name": "ꯃꯤꯇꯩꯂꯣꯟ (Manipuri)",
+   "speech": "mni-IN",
+   "code": "mni-Mtei",
+   "group": "India",
+   "id": "mni-IN"
+  },
+  {
+   "name": "बड़ो (Bodo)",
+   "speech": "brx-IN",
+   "code": "brx",
+   "group": "India",
+   "id": "brx-IN"
+  },
+  {
+   "name": "संस्कृतम् (Sanskrit)",
+   "speech": "sa-IN",
+   "code": "sa",
+   "group": "India",
+   "id": "sa-IN"
+  },
+  {
+   "name": "भोजपुरी (Bhojpuri)",
+   "speech": "bho-IN",
+   "code": "bho",
+   "group": "India",
+   "id": "bho-IN"
+  },
+  {
+   "name": "अवधी (Awadhi)",
+   "speech": "awa-IN",
+   "code": "awa",
+   "group": "India",
+   "id": "awa-IN"
+  },
+  {
+   "name": "मारवाड़ी (Marwadi)",
+   "speech": "mwr-IN",
+   "code": "mwr",
+   "group": "India",
+   "id": "mwr-IN"
+  },
+  {
+   "name": "ತುಳು (Tulu)",
+   "speech": "tcy-IN",
+   "code": "tcy",
+   "group": "India",
+   "id": "tcy-IN"
+  },
+  {
+   "name": "Mizo ṭawng (Mizo)",
+   "speech": "lus-IN",
+   "code": "lus",
+   "group": "India",
+   "id": "lus-IN"
+  },
+  {
+   "name": "Khasi",
+   "speech": "kha-IN",
+   "code": "kha",
+   "group": "India",
+   "id": "kha-IN"
+  },
+  {
+   "name": "Kokborok",
+   "speech": "trp-IN",
+   "code": "trp",
+   "group": "India",
+   "id": "trp-IN"
+  },
+  {
+   "name": "English (US)",
+   "speech": "en-US",
+   "code": "en",
+   "group": "World",
+   "id": "en-US"
+  },
+  {
+   "name": "English (UK)",
+   "speech": "en-GB",
+   "code": "en",
+   "group": "World",
+   "id": "en-GB"
+  },
+  {
+   "name": "中文 简体 (Chinese Simplified)",
+   "speech": "zh-CN",
+   "code": "zh-CN",
+   "group": "World",
+   "id": "zh-CN"
+  },
+  {
+   "name": "中文 繁體 (Chinese Traditional)",
+   "speech": "zh-TW",
+   "code": "zh-TW",
+   "group": "World",
+   "id": "zh-TW"
+  },
+  {
+   "name": "日本語 (Japanese)",
+   "speech": "ja-JP",
+   "code": "ja",
+   "group": "World",
+   "id": "ja-JP"
+  },
+  {
+   "name": "한국어 (Korean)",
+   "speech": "ko-KR",
+   "code": "ko",
+   "group": "World",
+   "id": "ko-KR"
+  },
+  {
+   "name": "Español (Spanish)",
+   "speech": "es-ES",
+   "code": "es",
+   "group": "World",
+   "id": "es-ES"
+  },
+  {
+   "name": "Italiano (Italian)",
+   "speech": "it-IT",
+   "code": "it",
+   "group": "World",
+   "id": "it-IT"
+  },
+  {
+   "name": "Deutsch (German)",
+   "speech": "de-DE",
+   "code": "de",
+   "group": "World",
+   "id": "de-DE"
+  },
+  {
+   "name": "Français (French)",
+   "speech": "fr-FR",
+   "code": "fr",
+   "group": "World",
+   "id": "fr-FR"
+  },
+  {
+   "name": "Português (Portuguese)",
+   "speech": "pt-BR",
+   "code": "pt",
+   "group": "World",
+   "id": "pt-BR"
+  },
+  {
+   "name": "Русский (Russian)",
+   "speech": "ru-RU",
+   "code": "ru",
+   "group": "World",
+   "id": "ru-RU"
+  },
+  {
+   "name": "العربية (Arabic)",
+   "speech": "ar-SA",
+   "code": "ar",
+   "group": "World",
+   "id": "ar-SA"
+  },
+  {
+   "name": "فارسی (Persian)",
+   "speech": "fa-IR",
+   "code": "fa",
+   "group": "World",
+   "id": "fa-IR"
+  },
+  {
+   "name": "Türkçe (Turkish)",
+   "speech": "tr-TR",
+   "code": "tr",
+   "group": "World",
+   "id": "tr-TR"
+  },
+  {
+   "name": "עברית (Hebrew)",
+   "speech": "he-IL",
+   "code": "iw",
+   "group": "World",
+   "id": "he-IL"
+  },
+  {
+   "name": "Nederlands (Dutch)",
+   "speech": "nl-NL",
+   "code": "nl",
+   "group": "World",
+   "id": "nl-NL"
+  },
+  {
+   "name": "Polski (Polish)",
+   "speech": "pl-PL",
+   "code": "pl",
+   "group": "World",
+   "id": "pl-PL"
+  },
+  {
+   "name": "Українська (Ukrainian)",
+   "speech": "uk-UA",
+   "code": "uk",
+   "group": "World",
+   "id": "uk-UA"
+  },
+  {
+   "name": "Ελληνικά (Greek)",
+   "speech": "el-GR",
+   "code": "el",
+   "group": "World",
+   "id": "el-GR"
+  },
+  {
+   "name": "Svenska (Swedish)",
+   "speech": "sv-SE",
+   "code": "sv",
+   "group": "World",
+   "id": "sv-SE"
+  },
+  {
+   "name": "Norsk (Norwegian)",
+   "speech": "nb-NO",
+   "code": "no",
+   "group": "World",
+   "id": "nb-NO"
+  },
+  {
+   "name": "Dansk (Danish)",
+   "speech": "da-DK",
+   "code": "da",
+   "group": "World",
+   "id": "da-DK"
+  },
+  {
+   "name": "Suomi (Finnish)",
+   "speech": "fi-FI",
+   "code": "fi",
+   "group": "World",
+   "id": "fi-FI"
+  },
+  {
+   "name": "Čeština (Czech)",
+   "speech": "cs-CZ",
+   "code": "cs",
+   "group": "World",
+   "id": "cs-CZ"
+  },
+  {
+   "name": "Română (Romanian)",
+   "speech": "ro-RO",
+   "code": "ro",
+   "group": "World",
+   "id": "ro-RO"
+  },
+  {
+   "name": "Magyar (Hungarian)",
+   "speech": "hu-HU",
+   "code": "hu",
+   "group": "World",
+   "id": "hu-HU"
+  },
+  {
+   "name": "Bahasa Indonesia",
+   "speech": "id-ID",
+   "code": "id",
+   "group": "World",
+   "id": "id-ID"
+  },
+  {
+   "name": "Bahasa Melayu (Malay)",
+   "speech": "ms-MY",
+   "code": "ms",
+   "group": "World",
+   "id": "ms-MY"
+  },
+  {
+   "name": "Filipino",
+   "speech": "fil-PH",
+   "code": "tl",
+   "group": "World",
+   "id": "fil-PH"
+  },
+  {
+   "name": "ไทย (Thai)",
+   "speech": "th-TH",
+   "code": "th",
+   "group": "World",
+   "id": "th-TH"
+  },
+  {
+   "name": "Tiếng Việt (Vietnamese)",
+   "speech": "vi-VN",
+   "code": "vi",
+   "group": "World",
+   "id": "vi-VN"
+  },
+  {
+   "name": "မြန်မာ (Burmese)",
+   "speech": "my-MM",
+   "code": "my",
+   "group": "World",
+   "id": "my-MM"
+  },
+  {
+   "name": "ខ្មែរ (Khmer)",
+   "speech": "km-KH",
+   "code": "km",
+   "group": "World",
+   "id": "km-KH"
+  },
+  {
+   "name": "සිංහල (Sinhala)",
+   "speech": "si-LK",
+   "code": "si",
+   "group": "World",
+   "id": "si-LK"
+  },
+  {
+   "name": "বাংলা (Bengali, Bangladesh)",
+   "speech": "bn-BD",
+   "code": "bn",
+   "group": "World",
+   "id": "bn-BD"
+  },
+  {
+   "name": "Kiswahili (Swahili)",
+   "speech": "sw-KE",
+   "code": "sw",
+   "group": "World",
+   "id": "sw-KE"
+  },
+  {
+   "name": "Afrikaans",
+   "speech": "af-ZA",
+   "code": "af",
+   "group": "World",
+   "id": "af-ZA"
+  }
+ ]
 }

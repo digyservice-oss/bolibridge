@@ -10,62 +10,212 @@
   },
   "seo": {
     "title": "BoliBridge: Real-time voice and text translator for small businesses",
-    "description": "Speak Hindi, your customer hears Chinese. BoliBridge translates voice and text live between 25+ languages, so small businesses can sell, support and trade with anyone."
+    "description": "Speak Hindi, your customer hears Chinese. BoliBridge translates voice and text live between 65+ languages, including all 22 official Indian languages, so small businesses can sell, support and trade with anyone."
   },
   "hero": {
-    "badge": "Free to try · No app install · 25+ languages",
+    "badge": "Free to try · No app install · 65+ languages",
     "title": "Speak your language.\nYour customer hears theirs.",
     "subtitle": "BoliBridge translates voice and text live, in both directions. A shop owner in Delhi speaks Hindi, the buyer in Guangzhou hears Chinese, and the reply comes back in Hindi.",
     "ctaPrimary": "Start talking free",
     "ctaSecondary": "Create a room link",
     "demo": [
-      {"side": "left", "lang": "हिन्दी", "text": "नमस्ते! इस कपड़े की 500 मीटर की कीमत क्या होगी?", "heard": "你好！这种布料500米多少钱？", "heardLang": "中文"},
-      {"side": "right", "lang": "中文", "text": "每米3美元，十天内可以发货。", "heard": "हर मीटर 3 डॉलर, दस दिन में डिलीवरी हो जाएगी।", "heardLang": "हिन्दी"}
+      {
+        "side": "left",
+        "lang": "हिन्दी",
+        "text": "नमस्ते! इस कपड़े की 500 मीटर की कीमत क्या होगी?",
+        "heard": "你好！这种布料500米多少钱？",
+        "heardLang": "中文"
+      },
+      {
+        "side": "right",
+        "lang": "中文",
+        "text": "每米3美元，十天内可以发货。",
+        "heard": "हर मीटर 3 डॉलर, दस दिन में डिलीवरी हो जाएगी।",
+        "heardLang": "हिन्दी"
+      }
     ]
   },
   "stats": [
-    {"value": "25+", "label": "languages, incl. 10 Indian"},
-    {"value": "< 2 sec", "label": "voice to voice"},
-    {"value": "0", "label": "apps to install"},
-    {"value": "₹0", "label": "to start"}
+    {
+      "value": "65+",
+      "label": "languages, all 22 Indian official"
+    },
+    {
+      "value": "< 2 sec",
+      "label": "voice to voice"
+    },
+    {
+      "value": "0",
+      "label": "apps to install"
+    },
+    {
+      "value": "₹0",
+      "label": "to start"
+    }
   ],
   "steps": [
-    {"icon": "🌐", "title": "Pick two languages", "text": "Choose yours and your customer's. Hindi, Tamil, Bengali, Chinese, Arabic, English and many more."},
-    {"icon": "🎙️", "title": "Tap and speak, or type", "text": "Talk naturally or type a message. BoliBridge listens, translates and speaks it out loud on the other side."},
-    {"icon": "🔁", "title": "They reply, you understand", "text": "The answer comes back in your language, as voice and as text, with the original shown too."}
+    {
+      "icon": "🌐",
+      "title": "Pick two languages",
+      "text": "Choose yours and your customer's: all 22 official Indian languages plus English, Chinese, Japanese, Korean, Spanish, Italian, German, French, Arabic and more."
+    },
+    {
+      "icon": "🎙️",
+      "title": "Tap and speak, or type",
+      "text": "Talk naturally or type a message. BoliBridge listens, translates and speaks it out loud on the other side."
+    },
+    {
+      "icon": "🔁",
+      "title": "They reply, you understand",
+      "text": "The answer comes back in your language, as voice and as text, with the original shown too."
+    }
   ],
   "modes": [
-    {"icon": "🤝", "title": "Face to face", "text": "One phone on the counter, split screen. Each side speaks and reads in their own language.", "link": "app/#face"},
-    {"icon": "🔗", "title": "Remote room", "text": "Share a link or code on WhatsApp. Two phones in two countries, live voice and text translation.", "link": "app/#room"},
-    {"icon": "💬", "title": "Quick text", "text": "Paste a message from a customer and get an instant reply in their language.", "link": "app/#text"}
+    {
+      "icon": "🤝",
+      "title": "Face to face",
+      "text": "One phone on the counter, split screen. Each side speaks and reads in their own language.",
+      "link": "app/#face"
+    },
+    {
+      "icon": "🔗",
+      "title": "Remote room",
+      "text": "Share a link or code on WhatsApp. Two phones in two countries, live voice and text translation.",
+      "link": "app/#room"
+    },
+    {
+      "icon": "💬",
+      "title": "Quick text",
+      "text": "Paste a message from a customer and get an instant reply in their language.",
+      "link": "app/#text"
+    }
   ],
   "usecases": [
-    {"icon": "🏭", "title": "Import and export traders", "text": "Negotiate with suppliers in China, Vietnam or Turkey without a middleman translator."},
-    {"icon": "🛍️", "title": "Shops and showrooms", "text": "Serve tourists and migrant customers in their own language at the counter."},
-    {"icon": "🏨", "title": "Hotels and travel", "text": "Check in guests, answer questions and handle requests in 25+ languages."},
-    {"icon": "🩺", "title": "Clinics and pharmacies", "text": "Understand patients clearly when you don't share a language."},
-    {"icon": "🎧", "title": "Customer support", "text": "Reply to every customer in the language they think in, by voice or chat."},
-    {"icon": "🚚", "title": "Delivery and field teams", "text": "Talk to customers across states: Tamil, Telugu, Marathi, Bengali and more."}
+    {
+      "icon": "🏭",
+      "title": "Import and export traders",
+      "text": "Negotiate with suppliers in China, Vietnam or Turkey without a middleman translator."
+    },
+    {
+      "icon": "🛍️",
+      "title": "Shops and showrooms",
+      "text": "Serve tourists and migrant customers in their own language at the counter."
+    },
+    {
+      "icon": "🏨",
+      "title": "Hotels and travel",
+      "text": "Check in guests, answer questions and handle requests in 65+ languages."
+    },
+    {
+      "icon": "🩺",
+      "title": "Clinics and pharmacies",
+      "text": "Understand patients clearly when you don't share a language."
+    },
+    {
+      "icon": "🎧",
+      "title": "Customer support",
+      "text": "Reply to every customer in the language they think in, by voice or chat."
+    },
+    {
+      "icon": "🚚",
+      "title": "Delivery and field teams",
+      "text": "Talk to customers across states: Tamil, Telugu, Marathi, Bengali and more."
+    }
   ],
   "features": [
-    {"icon": "⚡", "title": "Real time", "text": "Live listening with instant translation and natural speech output."},
-    {"icon": "🇮🇳", "title": "Made for Bharat", "text": "Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Urdu."},
-    {"icon": "🔒", "title": "Private by design", "text": "Rooms are direct phone-to-phone. Conversations are not stored on our servers."},
-    {"icon": "📱", "title": "Works in the browser", "text": "Open a link on any Android phone, iPhone or laptop. Nothing to install."},
-    {"icon": "📝", "title": "See both versions", "text": "Every message shows the original and the translation, so nothing is lost."},
-    {"icon": "🤖", "title": "AI support bot (coming soon)", "text": "A website and WhatsApp chatbot that answers your customers in their local language."}
+    {
+      "icon": "⚡",
+      "title": "Real time",
+      "text": "Live listening with instant translation and natural speech output."
+    },
+    {
+      "icon": "🇮🇳",
+      "title": "Made for Bharat",
+      "text": "All 22 official languages: Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi, Assamese, Maithili, Santali, Kashmiri, Nepali, Sindhi, Konkani, Dogri, Manipuri, Bodo, Sanskrit. Plus Bhojpuri, Awadhi, Marwadi, Tulu and more."
+    },
+    {
+      "icon": "🔒",
+      "title": "Private by design",
+      "text": "Rooms are direct phone-to-phone. Conversations are not stored on our servers."
+    },
+    {
+      "icon": "📱",
+      "title": "Works in the browser",
+      "text": "Open a link on any Android phone, iPhone or laptop. Nothing to install."
+    },
+    {
+      "icon": "📝",
+      "title": "See both versions",
+      "text": "Every message shows the original and the translation, so nothing is lost."
+    },
+    {
+      "icon": "🤖",
+      "title": "AI support bot (coming soon)",
+      "text": "A website and WhatsApp chatbot that answers your customers in their local language."
+    }
   ],
   "pricing": [
-    {"name": "Free", "price": "₹0", "period": "forever", "features": ["Face-to-face mode", "Remote rooms", "25+ languages", "Voice and text"], "cta": "Start free", "highlight": false},
-    {"name": "Pro", "price": "₹499", "period": "per month", "features": ["Everything in Free", "AI-quality translation (Claude)", "Business phrasebook", "Chat history export"], "cta": "Join waitlist", "highlight": true},
-    {"name": "Business", "price": "Custom", "period": "", "features": ["Local-language AI support bot", "WhatsApp and website widget", "Team seats", "Priority support"], "cta": "Talk to us", "highlight": false}
+    {
+      "name": "Free",
+      "price": "₹0",
+      "period": "forever",
+      "features": [
+        "Face-to-face mode",
+        "Remote rooms",
+        "65+ languages",
+        "Voice and text"
+      ],
+      "cta": "Start free",
+      "highlight": false
+    },
+    {
+      "name": "Pro",
+      "price": "₹499",
+      "period": "per month",
+      "features": [
+        "Everything in Free",
+        "AI-quality translation (Claude)",
+        "Business phrasebook",
+        "Chat history export"
+      ],
+      "cta": "Join waitlist",
+      "highlight": true
+    },
+    {
+      "name": "Business",
+      "price": "Custom",
+      "period": "",
+      "features": [
+        "Local-language AI support bot",
+        "WhatsApp and website widget",
+        "Team seats",
+        "Priority support"
+      ],
+      "cta": "Talk to us",
+      "highlight": false
+    }
   ],
   "faq": [
-    {"q": "Do I need to install an app?", "a": "No. BoliBridge runs in your phone or laptop browser. Chrome on Android and desktop works best for voice; Safari on iPhone also works."},
-    {"q": "Which languages are supported?", "a": "25+ languages including Hindi, English, Chinese, Arabic, Spanish and 10 Indian languages. Voice output depends on the voices your phone has installed."},
-    {"q": "How does the remote room work?", "a": "Tap Create room, share the link on WhatsApp. When the other person opens it and picks their language, you are connected directly phone to phone."},
-    {"q": "Is my conversation saved?", "a": "No. Room messages go directly between the two devices. Text is sent to a translation service only to translate it."},
-    {"q": "Is it really free?", "a": "Yes, the core translator is free. Pro and Business plans add higher-quality AI translation and a local-language support bot for your business."}
+    {
+      "q": "Do I need to install an app?",
+      "a": "No. BoliBridge runs in your phone or laptop browser. Chrome on Android and desktop works best for voice; Safari on iPhone also works."
+    },
+    {
+      "q": "Which languages are supported?",
+      "a": "65+ languages. India: all 22 official languages (Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi, Assamese, Maithili, Santali, Kashmiri, Nepali, Sindhi, Konkani, Dogri, Manipuri, Bodo, Sanskrit) plus Bhojpuri, Awadhi, Marwadi, Tulu, Mizo, Khasi and Kokborok. World: English, Chinese, Japanese, Korean, Spanish, Italian, German, French, Portuguese, Russian, Arabic and many more. Text translation works for all of them. Voice input and voice output depend on your browser and the voices installed on your phone; for a few smaller languages you may need to type."
+    },
+    {
+      "q": "How does the remote room work?",
+      "a": "Tap Create room, share the link on WhatsApp. When the other person opens it and picks their language, you are connected directly phone to phone."
+    },
+    {
+      "q": "Is my conversation saved?",
+      "a": "No. Room messages go directly between the two devices. Text is sent to a translation service only to translate it."
+    },
+    {
+      "q": "Is it really free?",
+      "a": "Yes, the core translator is free. Pro and Business plans add higher-quality AI translation and a local-language support bot for your business."
+    }
   ],
   "cta": {
     "title": "Your next customer may not speak your language. Now it doesn't matter.",
@@ -74,8 +224,14 @@
   "footer": {
     "text": "BoliBridge breaks the language barrier for small businesses. Made in India 🇮🇳",
     "links": [
-      {"label": "Translator app", "url": "app/"},
-      {"label": "MatchMyAI tools directory", "url": "https://digyservice-oss.github.io/ai-tools-directory/"}
+      {
+        "label": "Translator app",
+        "url": "app/"
+      },
+      {
+        "label": "MatchMyAI tools directory",
+        "url": "https://digyservice-oss.github.io/ai-tools-directory/"
+      }
     ]
   }
 }

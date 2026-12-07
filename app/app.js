@@ -5,7 +5,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 let CFG = {languages: []};
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const store = {get: (k, d) => localStorage.getItem('bb.' + k) ?? d, set: (k, v) => localStorage.setItem('bb.' + k, v)};
-const langBy = code => CFG.languages.find(l => l.code === code) || CFG.languages[0];
+const langBy = x => CFG.languages.find(l => l.id === x) || CFG.languages.find(l => l.code === x) || CFG.languages[0];
 
 function warn(msg) { const w = $('#warn'); w.textContent = msg; w.hidden = false; }
 
@@ -13,13 +13,15 @@ function warn(msg) { const w = $('#warn'); w.textContent = msg; w.hidden = false
 const cache = new Map();
 async function translate(text, from, to) {
   text = text.trim();
+  const fromName = langBy(from).name, toName = langBy(to).name;
+  from = langBy(from).code; to = langBy(to).code;
   if (!text || from === to) return text;
   const key = `${from}|${to}|${text}`;
   if (cache.has(key)) return cache.get(key);
   let out = null;
   try {
     if (CFG.translateEngine === 'worker' && CFG.workerUrl) {
-      const r = await fetch(CFG.workerUrl, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({text, from: langBy(from).name, to: langBy(to).name})});
+      const r = await fetch(CFG.workerUrl, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({text, from: fromName, to: toName})});
       out = (await r.json()).translation;
     }
   } catch (e) { console.warn('worker failed', e); }
@@ -46,8 +48,9 @@ function speak(text, code) {
   const tag = langBy(code).speech;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = tag;
-  const v = voices.find(v => v.lang.replace('_', '-') === tag) || voices.find(v => v.lang.toLowerCase().startsWith(tag.split('-')[0]));
+  const v = voices.find(v => v.lang.replace('_', '-') === tag) || voices.find(v => v.lang.toLowerCase().startsWith(tag.split('-')[0] + '-') || v.lang.toLowerCase() === tag.split('-')[0]);
   if (v) u.voice = v;
+  else if (voices.length && !speak.missing?.has(tag)) { (speak.missing ||= new Set()).add(tag); warn(`This device has no ${langBy(code).name} voice, so the translation is shown as text. Install the voice in phone settings (Text-to-speech) to hear it.`); }
   u.rate = .95;
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
@@ -71,15 +74,17 @@ function listen(code, btn, onInterim, onFinal) {
     }
     onInterim?.(final + interim);
   };
-  r.onerror = e => { if (e.error === 'not-allowed') warn('Microphone permission denied. Allow mic access and try again.'); else if (e.error !== 'no-speech' && e.error !== 'aborted') warn('Voice error: ' + e.error); };
+  r.onerror = e => { if (e.error === 'not-allowed') warn('Microphone permission denied. Allow mic access and try again.'); else if (e.error === 'language-not-supported') warn(`Voice input for ${langBy(code).name} is not available in this browser yet. Please type, the translation and voice output still work.`); else if (e.error !== 'no-speech' && e.error !== 'aborted') warn('Voice error: ' + e.error); };
   r.onend = () => { btn.classList.remove('rec'); activeRec = null; onInterim?.(''); if (final.trim()) onFinal(final.trim()); };
   btn.classList.add('rec'); activeRec = r; r.start();
 }
 
 /* ---------- UI helpers ---------- */
 function fillLangs(sel, def) {
-  sel.innerHTML = CFG.languages.map(l => `<option value="${l.code}">${esc(l.name)}</option>`).join('');
-  sel.value = def;
+  const groups = [...new Set(CFG.languages.map(l => l.group || 'Languages'))];
+  const label = {India: '🇮🇳 Indian languages', World: '🌍 World languages'};
+  sel.innerHTML = groups.map(g => `<optgroup label="${esc(label[g] || g)}">${CFG.languages.filter(l => (l.group || 'Languages') === g).map(l => `<option value="${l.id || l.code}">${esc(l.name)}</option>`).join('')}</optgroup>`).join('');
+  sel.value = langBy(def).id || langBy(def).code;
 }
 function addMsg(log, {main, orig, who, mine, sys, lang}) {
   const el = document.createElement('div');
@@ -102,7 +107,7 @@ function interimBubble(log) {
 function initFace() {
   const A = $('#pA'), B = $('#pB');
   const sides = [A, B];
-  fillLangs($('.lang', A), store.get('faceA', 'hi'));
+  fillLangs($('.lang', A), store.get('faceA', 'hi-IN'));
   fillLangs($('.lang', B), store.get('faceB', 'zh-CN'));
   if (store.get('flip', '1') === '1') B.classList.add('flipped');
   $('.flip', B).onclick = () => { B.classList.toggle('flipped'); store.set('flip', B.classList.contains('flipped') ? '1' : '0'); };
@@ -130,7 +135,7 @@ function initFace() {
 const room = {peer: null, conn: null, me: {}, partner: null, code: ''};
 function roomLink(code) { return location.href.split('#')[0] + '#room=' + code; }
 function initRoom() {
-  fillLangs($('#roomLang'), store.get('roomLang', 'hi'));
+  fillLangs($('#roomLang'), store.get('roomLang', 'hi-IN'));
   $('#myName').value = store.get('name', '');
   $('#createRoom').onclick = () => startRoom(true);
   $('#joinRoom').onclick = () => startRoom(false, $('#joinCode').value.trim().toUpperCase());
@@ -195,7 +200,7 @@ function startRoom(host, code) {
 /* ---------- text ---------- */
 function initText() {
   fillLangs($('#tFrom'), store.get('tFrom', 'zh-CN'));
-  fillLangs($('#tTo'), store.get('tTo', 'hi'));
+  fillLangs($('#tTo'), store.get('tTo', 'hi-IN'));
   const go = async () => {
     store.set('tFrom', $('#tFrom').value); store.set('tTo', $('#tTo').value);
     $('#tOut').value = '…';
@@ -217,6 +222,7 @@ function setMode(m) {
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { setMode(b.dataset.mode); if (!location.hash.includes('room=')) history.replaceState(null, '', '#' + b.dataset.mode); });
 (async () => {
   CFG = await fetch('../content/languages.json', {cache: 'no-cache'}).then(r => r.json());
+  CFG.languages.forEach(l => l.id ||= l.speech || l.code);
   initFace(); initRoom(); initText();
   const h = location.hash.slice(1);
   setMode(h.startsWith('room') ? 'room' : ['face', 'text'].includes(h) ? h : 'face');

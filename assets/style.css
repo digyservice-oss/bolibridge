@@ -91,3 +91,7 @@ footer a:hover{color:var(--txt)}
  section{padding:60px 0}
 }
 .hero .wrap.statwrap{display:block;margin-top:56px}
+.lh{font-size:1.05rem;margin:26px 0 12px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:7px 14px;border-radius:999px;background:var(--ink2);border:1px solid var(--line);font-size:.92rem}
+.chip:hover{border-color:var(--p)}

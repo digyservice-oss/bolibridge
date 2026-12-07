@@ -28,6 +28,11 @@
   price.innerHTML = S.pricing.map(p => `<div class="card price reveal ${p.highlight ? 'hl' : ''}"><h3>${esc(p.name)}</h3><div class="amt">${esc(p.price)} <small>${esc(p.period)}</small></div><ul>${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul><a class="btn ${p.highlight ? 'primary' : 'ghost'}" href="${p.name === 'Free' ? 'app/' : contact}">${esc(p.cta)}</a></div>`).join('');
   faqs.innerHTML = S.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
   flinks.innerHTML = S.footer.links.map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join('') + `<a href="${contact}">Contact</a>`;
+  try {
+    const L = await fetch('content/languages.json', {cache: 'no-cache'}).then(r => r.json());
+    const chips = g => L.languages.filter(l => l.group === g).map(l => `<span class="chip">${esc(l.name)}</span>`).join('');
+    lIndia.innerHTML = chips('India'); lWorld.innerHTML = chips('World');
+  } catch (e) { console.warn(e); }
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('on')), {threshold: .12});
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 })();
