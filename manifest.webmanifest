@@ -1,1 +1,23 @@
-{"name":"BoliBridge","short_name":"BoliBridge","start_url":"./app/","display":"standalone","background_color":"#0d0b1f","theme_color":"#0d0b1f","icons":[{"src":"assets/logo.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+  "name": "BoliBridge: Live voice and text translator",
+  "short_name": "BoliBridge",
+  "description": "Speak your language, they hear theirs. Live voice and text translation in 65+ languages.",
+  "id": "./app/",
+  "start_url": "./app/?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0b1f",
+  "theme_color": "#0d0b1f",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {"src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Face to face", "url": "./app/#face", "icons": [{"src": "assets/icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Remote room", "url": "./app/#room", "icons": [{"src": "assets/icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Text", "url": "./app/#text", "icons": [{"src": "assets/icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

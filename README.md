@@ -30,3 +30,11 @@ Then in `/admin/` → Translator app → set engine to `worker` and paste the Wo
 
 ## Run locally
 `python3 -m http.server` in the repo root, open http://localhost:8000 (mic needs localhost or https).
+
+## Install as an app (PWA)
+On Android Chrome / desktop Chrome or Edge, tap **📲 Install app** (or browser menu → Install app). On iPhone: Safari → Share → Add to Home Screen. Works offline for the app shell; translation needs internet.
+
+## Publish on Hostinger
+**Option A, one time upload:** download `bolibridge-hostinger` zip from the latest Actions run (or run `bash scripts/package.sh`), then Hostinger hPanel → Files → File Manager → `public_html` → Upload → Extract. Turn on free SSL (needed for mic + install).
+
+**Option B, automatic (recommended):** hPanel → Files → FTP Accounts, then add repo secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` (optional `FTP_DIR`, default `public_html/`). Every push and every admin panel edit then uploads to Hostinger automatically.

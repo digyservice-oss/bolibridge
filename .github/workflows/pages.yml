@@ -1,4 +1,4 @@
-name: Deploy site to GitHub Pages
+name: Deploy (GitHub Pages + Hostinger)
 on:
   push:
     branches: [main]
@@ -8,18 +8,48 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: true
 jobs:
-  deploy:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      hostinger: ${{ steps.check.outputs.hostinger }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/package.sh
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - name: Zip for manual Hostinger upload (download from the run page)
+        uses: actions/upload-artifact@v4
+        with: { name: bolibridge-hostinger, path: bolibridge-hostinger.zip }
+      - id: check
+        env: { FTP_SERVER: "${{ secrets.FTP_SERVER }}" }
+        run: echo "hostinger=$([ -n "$FTP_SERVER" ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+
+  pages:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - run: mkdir _site && cp -r index.html manifest.webmanifest assets app admin content _site/ && touch _site/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: _site }
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Auto-upload to Hostinger after every change (also admin panel edits).
+  # Add repo secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (and optional FTP_DIR, default public_html/).
+  hostinger:
+    needs: build
+    if: needs.build.outputs.hostinger == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/package.sh
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ${{ secrets.FTP_DIR || 'public_html/' }}

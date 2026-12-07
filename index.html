@@ -11,6 +11,11 @@
 <meta name="theme-color" content="#0d0b1f">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BoliBridge">
+<script src="assets/pwa.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
@@ -20,7 +25,7 @@
   <a class="brand" href="./"><img src="assets/logo.svg" width="30" height="30" alt=""><span data-k="brand.name">BoliBridge</span></a>
   <div class="navlinks" id="nl">
     <a href="#how">How it works</a><a href="#usecases">For business</a><a href="#languages">Languages</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
-    <a class="btn primary" href="app/">Open app</a>
+    <button class="btn ghost" data-install hidden>📲 Install app</button><a class="btn primary" href="app/">Open app</a>
   </div>
   <button class="burger" aria-label="Menu" onclick="nl.classList.toggle('open')">☰</button>
 </div></nav>
@@ -33,6 +38,7 @@
     <div class="ctas">
       <a class="btn primary" href="app/#face"><span data-k="hero.ctaPrimary"></span> →</a>
       <a class="btn ghost" href="app/#room">🔗 <span data-k="hero.ctaSecondary"></span></a>
+      <button class="btn ghost" data-install hidden>📲 Install app</button>
     </div>
   </div>
   <div class="demo" aria-label="Live translation demo">

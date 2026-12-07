@@ -8,6 +8,11 @@
 <meta name="theme-color" content="#0d0b1f">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BoliBridge">
+<script src="../assets/pwa.js" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -19,6 +24,7 @@
     <button data-mode="room">🔗 <span>Remote room</span></button>
     <button data-mode="text">💬 <span>Text</span></button>
   </div>
+  <button class="inst" data-install hidden title="Install BoliBridge on this phone">📲</button>
   <label class="tgl" title="Voiceover: read every translation out loud"><input type="checkbox" id="autoSpeak" checked> 🔊</label>
 </header>
 <div id="warn" class="warn" hidden></div>
