@@ -1,5 +1,6 @@
 {
  "translateEngine": "free",
+ "googleApiKey": "",
  "workerUrl": "",
  "voiceMode": "auto",
  "voiceRate": 0.95,

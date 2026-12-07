@@ -25,6 +25,13 @@ async function translate(text, from, to) {
       out = (await r.json()).translation;
     }
   } catch (e) { console.warn('worker failed', e); }
+  if (!out && CFG.translateEngine === 'google' && CFG.googleApiKey) try {
+    // Official Google Cloud Translation API (key restricted to this website in Google Cloud)
+    const r = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(CFG.googleApiKey)}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({q: text, source: from, target: to, format: 'text', model: 'nmt'})});
+    const d = await r.json();
+    out = d?.data?.translations?.[0]?.translatedText;
+    if (!out) console.warn('google api', d?.error?.message);
+  } catch (e) { console.warn('google api failed', e); }
   if (!out) try {
     const u = `https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=${encodeURIComponent(from)}&tl=${encodeURIComponent(to)}&q=${encodeURIComponent(text)}`;
     const d = await fetch(u).then(r => r.json());
