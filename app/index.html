@@ -45,27 +45,70 @@
   </div>
 </main>
 
-<!-- REMOTE ROOM -->
+<!-- REMOTE ROOM: two devices (phone, tablet, laptop), each person in their own language -->
 <main id="room" class="mode">
-  <div class="roomsetup" id="setup">
-    <h2>Talk across countries</h2>
-    <p>Each person uses their own phone and their own language. Share the link on WhatsApp.</p>
-    <label>Your name <input id="myName" placeholder="e.g. Amit (Delhi Textiles)"></label>
-    <label>Your language <select id="roomLang" class="lang"></select></label>
-    <div class="row"><button class="big" id="createRoom">➕ Create room</button></div>
-    <p class="hint">Only <b>one</b> person creates the room. Already have a code or link from the other person? Enter the code below and tap Join.</p>
-    <div class="or">or join with a code</div>
-    <div class="row"><input id="joinCode" placeholder="Enter code from host" maxlength="8"><button class="big ghost" id="joinRoom">Join</button></div>
-  </div>
-  <div class="roomlive" id="live" hidden>
-    <div class="share" id="share">
-      <div><b>Room <span id="code"></span></b> <span id="status" class="st">Waiting for the other person…</span></div>
-      <div class="row"><button id="copyLink">📋 Copy link</button><a id="waLink" target="_blank" rel="noopener">🟢 WhatsApp</a><button id="retryRoom" hidden>🔄 Retry</button><button id="leave">Leave</button></div>
+  <section class="rsetup" id="setup">
+    <div class="rhead">
+      <h2>Talk on two devices</h2>
+      <p>Phone to phone, phone to laptop, any device. Each person uses their own screen and their own language.</p>
     </div>
-    <div class="waithint" id="waitHint">👉 Share this link with the other person. They should <b>open this link</b>, NOT create a new room. Both screens must show the same room code: <b id="code2"></b></div>
-    <div class="log" id="roomLog"></div>
-    <div class="say"><input class="inp" id="roomInp" placeholder="Type a message…"><button class="send" id="roomSend">➤</button><button class="mic" id="roomMic">🎙️</button></div>
-  </div>
+    <div class="invite" id="invite" hidden>📩 You are invited to room <b id="inviteCode"></b>. Pick your language, then tap <b>Join room</b>.</div>
+    <div class="card">
+      <div class="step"><span>1</span> About you</div>
+      <div class="two">
+        <label>Your name <input id="myName" placeholder="e.g. Amit (Delhi Textiles)" autocomplete="name"></label>
+        <label>Your language <select id="roomLang" class="lang"></select></label>
+      </div>
+    </div>
+    <div class="step out"><span>2</span> Start or join <small>Only <b>one</b> person starts the room</small></div>
+    <div class="choices">
+      <div class="card choice" id="cCreate">
+        <div class="ic">➕</div>
+        <h3>Start a new room</h3>
+        <p>You go first. You get a code, QR and link to send to the other person.</p>
+        <button class="big" id="createRoom">Create room</button>
+      </div>
+      <div class="card choice" id="cJoin">
+        <div class="ic">🔑</div>
+        <h3>Join a room</h3>
+        <p>The other person sent you a code or a link.</p>
+        <input id="joinCode" class="codein" placeholder="CODE" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Room code">
+        <button class="big" id="joinRoom">Join room</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="rlive" id="live" hidden>
+    <div class="rbar">
+      <div class="pill" id="pill" data-s="connecting" role="status" aria-live="polite"><i></i><span id="pillText">Connecting…</span></div>
+      <div class="rinfo"><span>Room <b id="code"></b></span><span id="partner"></span></div>
+      <button id="retryRoom" class="ib" hidden>🔄 Retry</button>
+      <button id="shareBtn" class="ib" title="Invite the other person">📤 <span>Invite</span></button>
+      <button id="leave" class="ib">Leave</button>
+    </div>
+    <div class="rnote" id="status"></div>
+    <div class="rbody">
+      <aside class="invitebox" id="waitHint">
+        <h3>Invite the other person</h3>
+        <p class="sub">Send them this code. They should <b>join</b>, not create a new room.</p>
+        <div class="bigcode" id="code2"></div>
+        <div class="qr" id="qr" aria-label="QR code of the room link"></div>
+        <p class="sub qrh">Other device can scan this with its camera</p>
+        <div class="shares">
+          <a id="waLink" class="big wa" target="_blank" rel="noopener">🟢 Send on WhatsApp</a>
+          <div class="row"><button id="copyLink" class="ib">📋 Copy link</button><button id="nativeShare" class="ib" hidden>📤 Share…</button></div>
+        </div>
+        <ol class="how"><li>They open the link, scan the QR, or tap <b>Join a room</b> and type the code.</li><li>They pick their language and join.</li><li>Speak. They hear you in their language.</li></ol>
+        <button id="hideInvite" class="ib ghosty" hidden>Hide</button>
+      </aside>
+      <div class="log" id="roomLog"></div>
+    </div>
+    <div class="rsay">
+      <input class="inp" id="roomInp" placeholder="Type a message…" enterkeyhint="send">
+      <button class="send" id="roomSend" aria-label="Send">➤</button>
+      <button class="mic" id="roomMic" aria-label="Speak">🎙️</button>
+    </div>
+  </section>
 </main>
 
 <!-- TEXT -->
@@ -78,6 +121,7 @@
 </main>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="../assets/voice.js"></script>
+<script src="../assets/qrcode.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
