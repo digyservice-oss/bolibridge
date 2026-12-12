@@ -11,6 +11,7 @@ button{cursor:pointer}
 .tabs button.on{background:linear-gradient(100deg,var(--p),#ff9248);color:#fff}
 .tgl{font-size:1.1rem;display:flex;gap:4px;align-items:center}
 .warn{background:#3b2a12;color:#ffd79a;padding:8px 14px;font-size:.85rem}
+[hidden]{display:none!important}
 .mode{display:none;flex:1;min-height:0}
 .mode.on{display:flex}
 #face{flex-direction:column}

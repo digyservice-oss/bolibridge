@@ -179,47 +179,101 @@ function initRoom() {
   inp.onkeydown = e => { if (e.key === 'Enter') { send(inp.value); inp.value = ''; } };
   const show = interimBubble(log);
   $('#roomMic').onclick = e => listen(room.me.lang, e.currentTarget, show, send);
+  $('#retryRoom').onclick = () => { $('#retryRoom').hidden = true; room.swaps = 0; joinRoom(); };
+  // Opened from a shared link (#room=CODE): fill the code. A returning user (language already saved)
+  // joins straight away; a first-time visitor picks their language first, then taps the highlighted Join.
   const m = location.hash.match(/room=([A-Z0-9]+)/i);
-  if (m) $('#joinCode').value = m[1].toUpperCase();
+  if (m) {
+    const code = m[1].toUpperCase();
+    $('#joinCode').value = code;
+    $('#joinRoom').classList.remove('ghost'); $('#createRoom').classList.add('ghost');
+    $('.or').textContent = `You are invited to room ${code}. Pick your language, then tap Join.`;
+    if (store.get('roomLang', '')) startRoom(false, code);
+  }
 }
+/* PeerJS cloud has no stored rooms: a room exists only while one phone holds its id ("bolibridge-CODE").
+   Joining: try to reach the holder a few times. If nobody holds it (host's phone locked, tab closed),
+   this phone holds the room itself, so whoever opens the link next connects to it. */
+const ROOM_TRIES = 3, ROOM_WAIT = 2000, OPEN_TIMEOUT = 12000;
+function roomStatus(t, ok) { $('#status').textContent = t; $('#status').className = 'st' + (ok ? ' ok' : ''); }
+function roomFail(msg) { room.peer?.destroy(); roomStatus(msg); $('#retryRoom').hidden = false; }
 function startRoom(host, code) {
   if (typeof Peer === 'undefined') return warn('Could not load the room service. Check your internet connection.');
   if (!host && !code) return warn('Enter a room code first.');
   room.me = {name: $('#myName').value.trim() || 'Guest', lang: $('#roomLang').value};
   store.set('name', room.me.name); store.set('roomLang', room.me.lang);
   room.code = code || Math.random().toString(36).slice(2, 8).toUpperCase();
-  const log = $('#roomLog');
+  room.swaps = 0;
   $('#setup').hidden = true; $('#live').hidden = false;
   $('#code').textContent = room.code;
   $('#waLink').href = 'https://wa.me/?text=' + encodeURIComponent(`Let's talk on BoliBridge. I speak ${langBy(room.me.lang).name}, you'll hear me in your language. Join: ${roomLink(room.code)}`);
-  const status = (t, ok) => { $('#status').textContent = t; $('#status').className = 'st' + (ok ? ' ok' : ''); };
-  const id = 'bolibridge-' + room.code;
-  room.peer = host ? new Peer(id) : new Peer();
-  room.peer.on('error', e => {
-    if (e.type === 'unavailable-id') status('That room code is busy. Leave and create a new one.');
-    else if (e.type === 'peer-unavailable') status('Room not found. Check the code, or ask the host to open the room.');
-    else status('Connection problem: ' + e.type);
+  history.replaceState(null, '', '#room=' + room.code);
+  host ? holdRoom() : joinRoom();
+}
+function wireConn(c, onFail) {
+  const log = $('#roomLog');
+  let opened = false, done = false;
+  // A failed join attempt is reported once, by the server (peer-unavailable) or by the timeout.
+  c.fail = () => { if (done || opened || !onFail) return; done = true; clearTimeout(timer); c.close(); onFail(); };
+  const timer = onFail && setTimeout(c.fail, OPEN_TIMEOUT);
+  room.conn = c;
+  c.on('open', () => { opened = true; clearTimeout(timer); c.send({t: 'hello', ...room.me}); });
+  c.on('data', async d => {
+    if (d.t === 'hello') {
+      room.partner = d; roomStatus(`Connected with ${d.name} · ${langBy(d.lang).name}`, true);
+      addMsg(log, {sys: true, main: `${d.name} joined. They speak ${langBy(d.lang).name}. Start talking!`});
+    } else if (d.t === 'msg') {
+      const text = d.to === room.me.lang && d.tr ? d.tr : await translate(d.text, d.from, room.me.lang);
+      addMsg(log, {main: text, orig: d.text, who: room.partner?.name, mine: false, lang: room.me.lang, origLang: d.from});
+      speak(text, room.me.lang);
+    }
   });
-  const wire = c => {
-    room.conn = c;
-    c.on('open', () => { c.send({t: 'hello', ...room.me}); });
-    c.on('data', async d => {
-      if (d.t === 'hello') {
-        room.partner = d; status(`Connected with ${d.name} · ${langBy(d.lang).name}`, true);
-        addMsg(log, {sys: true, main: `${d.name} joined. They speak ${langBy(d.lang).name}. Start talking!`});
-      } else if (d.t === 'msg') {
-        const text = d.to === room.me.lang && d.tr ? d.tr : await translate(d.text, d.from, room.me.lang);
-        addMsg(log, {main: text, orig: d.text, who: room.partner?.name, mine: false, lang: room.me.lang, origLang: d.from});
-        speak(text, room.me.lang);
-      }
-    });
-    c.on('close', () => { status('The other person left.'); addMsg(log, {sys: true, main: 'Connection closed.'}); });
+  c.on('close', () => {
+    if (!opened || room.conn !== c) return;
+    addMsg(log, {sys: true, main: `${room.partner?.name || 'The other person'} left. Waiting for them to come back…`});
+    roomStatus('The other person left. They can rejoin with the same link.');
+    // If the holder went away, take over the room so they can come back to it.
+    if (room.role === 'join') setTimeout(() => { if (!room.conn?.open) { room.swaps = 0; joinRoom(); } }, ROOM_WAIT);
+  });
+}
+function holdRoom() {
+  room.role = 'host'; room.peer?.destroy();
+  const p = room.peer = new Peer('bolibridge-' + room.code);
+  p.on('open', () => roomStatus(room.swaps ? 'The other person is not online yet. The room is open: they can join now with the same link or code.' : 'Waiting for the other person… share the link.'));
+  p.on('connection', c => { if (room.conn?.open) return c.close(); wireConn(c); });
+  // Phone locked or network blip: get back on the room service when possible.
+  p.on('disconnected', () => setTimeout(() => { if (room.peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 1500));
+  p.on('error', e => {
+    if (room.peer !== p) return;
+    if (e.type === 'unavailable-id') {
+      // Someone already holds this room: join them instead.
+      if (room.swaps++ < ROOM_TRIES) joinRoom();
+      else roomFail('That room code is busy. Tap Retry, or Leave and create a new room.');
+    } else roomError(e);
+  });
+}
+function joinRoom() {
+  room.role = 'join'; room.peer?.destroy();
+  const p = room.peer = new Peer();
+  let tries = 0;
+  const retry = () => {
+    if (room.peer !== p) return;
+    if (++tries < ROOM_TRIES) { roomStatus(`Host is not online yet. Trying again (${tries + 1}/${ROOM_TRIES})…`); setTimeout(attempt, ROOM_WAIT); }
+    else if (room.swaps++ < ROOM_TRIES) holdRoom();
+    else roomFail('Host is not online. Ask them to open the room link first, then share the code.');
   };
-  room.peer.on('open', () => {
-    if (host) { status('Waiting for the other person… share the link.'); history.replaceState(null, '', '#room=' + room.code); }
-    else { status('Connecting…'); wire(room.peer.connect(id, {reliable: true})); }
+  const attempt = () => { if (room.peer !== p) return; if (!tries) roomStatus('Connecting…'); wireConn(p.connect('bolibridge-' + room.code, {reliable: true}), retry); };
+  p.on('open', attempt);
+  p.on('disconnected', () => setTimeout(() => { if (room.peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 1500));
+  p.on('error', e => {
+    if (room.peer !== p) return;
+    if (e.type === 'peer-unavailable') room.conn?.fail?.();
+    else roomError(e);
   });
-  room.peer.on('connection', c => { if (room.conn?.open) return c.close(); wire(c); });
+}
+function roomError(e) {
+  if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) roomFail('No connection to the room service. Check your internet, then tap Retry.');
+  else roomFail('Connection problem (' + e.type + '). Tap Retry.');
 }
 
 /* ---------- text ---------- */
