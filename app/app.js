@@ -202,10 +202,36 @@ function peerOpts() {
   try { const x = new URL(u.includes('://') ? u : 'https://' + u); return {host: x.hostname, port: +x.port || (x.protocol === 'http:' ? 80 : 443), path: x.pathname || '/', secure: x.protocol !== 'http:'}; }
   catch { return {}; }
 }
-function newPeer(id) { const p = id ? new Peer(id, peerOpts()) : new Peer(peerOpts()); p.on('open', () => { room.netFails = 0; }); return p; }
+/* Phone-to-phone needs TURN relay when networks block a direct link (mobile data / CGNAT vs WiFi).
+   Best: admin sets turnApiUrl (free Metered account, e.g. https://APP.metered.live/api/v1/turn/credentials?apiKey=KEY).
+   Fallback: public free relays (may be busy). */
+const FREE_ICE = [
+  {urls: ['stun:stun.l.google.com:19302', 'stun:stun.relay.metered.ca:80']},
+  {urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp'}
+];
+// Open Relay "static auth" (no signup): time-limited TURN login made from its public shared secret (TURN REST, HMAC-SHA1).
+async function openRelayIce() {
+  const enc = t => new TextEncoder().encode(t);
+  const username = (Math.floor(Date.now() / 1000) + 86400) + ':bolibridge';
+  const key = await crypto.subtle.importKey('raw', enc('openrelayprojectsecret'), {name: 'HMAC', hash: 'SHA-1'}, false, ['sign']);
+  const credential = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC', key, enc(username)))));
+  const h = 'staticauth.openrelay.metered.ca';
+  return {urls: [`turn:${h}:80`, `turn:${h}:80?transport=tcp`, `turn:${h}:443`, `turns:${h}:443?transport=tcp`], username, credential};
+}
+let ICE = null;
+async function loadIce() {
+  if (ICE) return;
+  let own = [];
+  const u = (CFG.turnApiUrl || '').trim();
+  if (u) try { own = await fetch(u).then(r => r.json()); } catch {}
+  if (Array.isArray(own) && own.length) { ICE = [{urls: 'stun:stun.l.google.com:19302'}, ...own]; return; }
+  ICE = [...FREE_ICE];
+  try { ICE.splice(1, 0, await openRelayIce()); } catch {}
+}
+function newPeer(id) { const o = {...peerOpts(), config: {iceServers: ICE || FREE_ICE}}; const p = id ? new Peer(id, o) : new Peer(o); p.on('open', () => { room.netFails = 0; }); return p; }
 function roomStatus(t, ok) { $('#status').textContent = t; $('#status').className = 'st' + (ok ? ' ok' : ''); }
 function roomFail(msg) { room.peer?.destroy(); roomStatus(msg); $('#retryRoom').hidden = false; }
-function startRoom(host, code) {
+async function startRoom(host, code) {
   if (typeof Peer === 'undefined') return warn('Could not load the room service. Check your internet connection.');
   if (!host && !code) return warn('Enter a room code first.');
   room.me = {name: $('#myName').value.trim() || 'Guest', lang: $('#roomLang').value};
@@ -218,14 +244,17 @@ function startRoom(host, code) {
   $('#waitHint').hidden = false;
   $('#waLink').href = 'https://wa.me/?text=' + encodeURIComponent(`Let's talk on BoliBridge. I speak ${langBy(room.me.lang).name}, you'll hear me in your language. Join: ${roomLink(room.code)}`);
   history.replaceState(null, '', '#room=' + room.code);
+  roomStatus('Connecting…');
+  await loadIce();
   host ? holdRoom() : joinRoom();
 }
 function wireConn(c, onFail) {
   const log = $('#roomLog');
   let opened = false, done = false;
   // A failed join attempt is reported once, by the server (peer-unavailable) or by the timeout.
-  c.fail = () => { if (done || opened || !onFail) return; done = true; clearTimeout(timer); c.close(); onFail(); };
-  const timer = onFail && setTimeout(c.fail, OPEN_TIMEOUT);
+  // 'gone' = nobody holds the room; 'blocked' = the holder got our call but the phones could not link (NAT/firewall).
+  c.fail = (why = 'gone') => { if (done || opened || !onFail) return; done = true; clearTimeout(timer); c.close(); onFail(why); };
+  const timer = onFail && setTimeout(() => c.fail('blocked'), OPEN_TIMEOUT);
   room.conn = c;
   c.on('open', () => { opened = true; clearTimeout(timer); c.send({t: 'hello', ...room.me}); });
   c.on('data', async d => {
@@ -270,8 +299,12 @@ function joinRoom() {
   room.role = 'join'; room.peer?.destroy();
   const p = room.peer = newPeer();
   let tries = 0;
-  const retry = () => {
+  const retry = why => {
     if (room.peer !== p) return;
+    if (why === 'blocked') {
+      if (++tries < ROOM_TRIES) { roomStatus(`Found the other phone, linking… (${tries + 1}/${ROOM_TRIES})`); return attempt(); }
+      return roomFail('Found the other phone, but these two networks block a direct link. Tap Retry, or put both phones on the same WiFi.');
+    }
     if (++tries < ROOM_TRIES) { roomStatus(`Host is not online yet. Trying again (${tries + 1}/${ROOM_TRIES})…`); setTimeout(attempt, ROOM_WAIT); }
     else if (room.swaps++ < ROOM_TRIES) holdRoom();
     else roomFail('Host is not online. Ask them to open the room link first, then share the code.');
