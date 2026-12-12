@@ -53,14 +53,16 @@
     <label>Your name <input id="myName" placeholder="e.g. Amit (Delhi Textiles)"></label>
     <label>Your language <select id="roomLang" class="lang"></select></label>
     <div class="row"><button class="big" id="createRoom">➕ Create room</button></div>
+    <p class="hint">Only <b>one</b> person creates the room. Already have a code or link from the other person? Enter the code below and tap Join.</p>
     <div class="or">or join with a code</div>
-    <div class="row"><input id="joinCode" placeholder="Room code" maxlength="8"><button class="big ghost" id="joinRoom">Join</button></div>
+    <div class="row"><input id="joinCode" placeholder="Enter code from host" maxlength="8"><button class="big ghost" id="joinRoom">Join</button></div>
   </div>
   <div class="roomlive" id="live" hidden>
     <div class="share" id="share">
       <div><b>Room <span id="code"></span></b> <span id="status" class="st">Waiting for the other person…</span></div>
       <div class="row"><button id="copyLink">📋 Copy link</button><a id="waLink" target="_blank" rel="noopener">🟢 WhatsApp</a><button id="retryRoom" hidden>🔄 Retry</button><button id="leave">Leave</button></div>
     </div>
+    <div class="waithint" id="waitHint">👉 Share this link with the other person. They should <b>open this link</b>, NOT create a new room. Both screens must show the same room code: <b id="code2"></b></div>
     <div class="log" id="roomLog"></div>
     <div class="say"><input class="inp" id="roomInp" placeholder="Type a message…"><button class="send" id="roomSend">➤</button><button class="mic" id="roomMic">🎙️</button></div>
   </div>

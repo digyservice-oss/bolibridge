@@ -210,10 +210,12 @@ function startRoom(host, code) {
   if (!host && !code) return warn('Enter a room code first.');
   room.me = {name: $('#myName').value.trim() || 'Guest', lang: $('#roomLang').value};
   store.set('name', room.me.name); store.set('roomLang', room.me.lang);
-  room.code = code || Math.random().toString(36).slice(2, 8).toUpperCase();
+  // Code without look-alike characters (no 0/O, 1/I/L) so it is easy to read out and type.
+  room.code = code || Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n % 31]).join('');
   room.swaps = 0;
   $('#setup').hidden = true; $('#live').hidden = false;
-  $('#code').textContent = room.code;
+  $('#code').textContent = $('#code2').textContent = room.code;
+  $('#waitHint').hidden = false;
   $('#waLink').href = 'https://wa.me/?text=' + encodeURIComponent(`Let's talk on BoliBridge. I speak ${langBy(room.me.lang).name}, you'll hear me in your language. Join: ${roomLink(room.code)}`);
   history.replaceState(null, '', '#room=' + room.code);
   host ? holdRoom() : joinRoom();
@@ -228,6 +230,7 @@ function wireConn(c, onFail) {
   c.on('open', () => { opened = true; clearTimeout(timer); c.send({t: 'hello', ...room.me}); });
   c.on('data', async d => {
     if (d.t === 'hello') {
+      $('#waitHint').hidden = true;
       room.partner = d; roomStatus(`Connected with ${d.name} · ${langBy(d.lang).name}`, true);
       addMsg(log, {sys: true, main: `${d.name} joined. They speak ${langBy(d.lang).name}. Start talking!`});
       // Send what was typed while waiting.
@@ -242,6 +245,7 @@ function wireConn(c, onFail) {
     if (!opened || room.conn !== c) return;
     addMsg(log, {sys: true, main: `${room.partner?.name || 'The other person'} left. Waiting for them to come back…`});
     roomStatus('The other person left. They can rejoin with the same link.');
+    $('#waitHint').hidden = false;
     // If the holder went away, take over the room so they can come back to it.
     if (room.role === 'join') setTimeout(() => { if (!room.conn?.open) { room.swaps = 0; joinRoom(); } }, ROOM_WAIT);
   });
