@@ -2,7 +2,7 @@
 // Replace G-XXXXXXXXXX with your GA4 Measurement ID (Google Analytics > Admin > Data streams > Web).
 // This is the ONLY place the ID lives. While it is G-XXXXXXXXXX, nothing is loaded or tracked.
 (function () {
-  var GA_ID = 'G-XXXXXXXXXX';
+  var GA_ID = 'G-T9H7CDNK6Z';
   if (!/^G-[A-Z0-9]+$/.test(GA_ID) || GA_ID === 'G-XXXXXXXXXX') return;
   var s = document.createElement('script');
   s.async = true;
