@@ -172,14 +172,14 @@ function initRoom() {
     const tr = to ? await translate(text, from, to) : '';
     const check = tr ? await meaningCheck(tr, to, from, text) : '';
     addMsg(log, {main: text, orig: tr, mine: true, lang: from, origLang: to, check});
-    if (room.conn?.open) room.conn.send({t: 'msg', text, from, to, tr});
-    else addMsg(log, {sys: true, main: 'Not connected yet. Your message will not reach the other person.'});
+    if (room.conn?.open && room.partner) room.conn.send({t: 'msg', text, from, to, tr});
+    else { (room.pending ||= []).push(text); addMsg(log, {sys: true, main: 'Not connected yet. This message will be sent when the other person joins.'}); }
   };
   $('#roomSend').onclick = () => { send(inp.value); inp.value = ''; };
   inp.onkeydown = e => { if (e.key === 'Enter') { send(inp.value); inp.value = ''; } };
   const show = interimBubble(log);
   $('#roomMic').onclick = e => listen(room.me.lang, e.currentTarget, show, send);
-  $('#retryRoom').onclick = () => { $('#retryRoom').hidden = true; room.swaps = 0; joinRoom(); };
+  $('#retryRoom').onclick = () => { $('#retryRoom').hidden = true; room.swaps = 0; room.netFails = 0; room.role === 'host' ? holdRoom() : joinRoom(); };
   // Opened from a shared link (#room=CODE): fill the code. A returning user (language already saved)
   // joins straight away; a first-time visitor picks their language first, then taps the highlighted Join.
   const m = location.hash.match(/room=([A-Z0-9]+)/i);
@@ -194,7 +194,15 @@ function initRoom() {
 /* PeerJS cloud has no stored rooms: a room exists only while one phone holds its id ("bolibridge-CODE").
    Joining: try to reach the holder a few times. If nobody holds it (host's phone locked, tab closed),
    this phone holds the room itself, so whoever opens the link next connects to it. */
-const ROOM_TRIES = 3, ROOM_WAIT = 2000, OPEN_TIMEOUT = 12000;
+const ROOM_TRIES = 3, ROOM_WAIT = 2000, OPEN_TIMEOUT = 12000, NET_TRIES = 6;
+// Room server: blank = free PeerJS cloud. Admin can set an own PeerServer URL, e.g. https://peer.example.com/myapp
+function peerOpts() {
+  const u = (CFG.peerServer || '').trim();
+  if (!u) return {};
+  try { const x = new URL(u.includes('://') ? u : 'https://' + u); return {host: x.hostname, port: +x.port || (x.protocol === 'http:' ? 80 : 443), path: x.pathname || '/', secure: x.protocol !== 'http:'}; }
+  catch { return {}; }
+}
+function newPeer(id) { const p = id ? new Peer(id, peerOpts()) : new Peer(peerOpts()); p.on('open', () => { room.netFails = 0; }); return p; }
 function roomStatus(t, ok) { $('#status').textContent = t; $('#status').className = 'st' + (ok ? ' ok' : ''); }
 function roomFail(msg) { room.peer?.destroy(); roomStatus(msg); $('#retryRoom').hidden = false; }
 function startRoom(host, code) {
@@ -222,6 +230,8 @@ function wireConn(c, onFail) {
     if (d.t === 'hello') {
       room.partner = d; roomStatus(`Connected with ${d.name} · ${langBy(d.lang).name}`, true);
       addMsg(log, {sys: true, main: `${d.name} joined. They speak ${langBy(d.lang).name}. Start talking!`});
+      // Send what was typed while waiting.
+      for (const text of (room.pending || []).splice(0)) c.send({t: 'msg', text, from: room.me.lang, to: d.lang, tr: await translate(text, room.me.lang, d.lang)});
     } else if (d.t === 'msg') {
       const text = d.to === room.me.lang && d.tr ? d.tr : await translate(d.text, d.from, room.me.lang);
       addMsg(log, {main: text, orig: d.text, who: room.partner?.name, mine: false, lang: room.me.lang, origLang: d.from});
@@ -238,7 +248,7 @@ function wireConn(c, onFail) {
 }
 function holdRoom() {
   room.role = 'host'; room.peer?.destroy();
-  const p = room.peer = new Peer('bolibridge-' + room.code);
+  const p = room.peer = newPeer('bolibridge-' + room.code);
   p.on('open', () => roomStatus(room.swaps ? 'The other person is not online yet. The room is open: they can join now with the same link or code.' : 'Waiting for the other person… share the link.'));
   p.on('connection', c => { if (room.conn?.open) return c.close(); wireConn(c); });
   // Phone locked or network blip: get back on the room service when possible.
@@ -249,12 +259,12 @@ function holdRoom() {
       // Someone already holds this room: join them instead.
       if (room.swaps++ < ROOM_TRIES) joinRoom();
       else roomFail('That room code is busy. Tap Retry, or Leave and create a new room.');
-    } else roomError(e);
+    } else roomError(e, p);
   });
 }
 function joinRoom() {
   room.role = 'join'; room.peer?.destroy();
-  const p = room.peer = new Peer();
+  const p = room.peer = newPeer();
   let tries = 0;
   const retry = () => {
     if (room.peer !== p) return;
@@ -268,13 +278,24 @@ function joinRoom() {
   p.on('error', e => {
     if (room.peer !== p) return;
     if (e.type === 'peer-unavailable') room.conn?.fail?.();
-    else roomError(e);
+    else roomError(e, p);
   });
 }
-function roomError(e) {
-  if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) roomFail('No connection to the room service. Check your internet, then tap Retry.');
-  else roomFail('Connection problem (' + e.type + '). Tap Retry.');
+const NET_ERRORS = ['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'];
+function roomError(e, p) {
+  if (!NET_ERRORS.includes(e.type)) return roomFail('Connection problem (' + e.type + '). Tap Retry.');
+  // Lost the room service (phone went to WhatsApp, locked, weak 4G/5G). A chat that is already
+  // connected keeps working phone-to-phone, so only get back on the service quietly.
+  if (room.conn?.open) return setTimeout(() => { if (room.peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 2000);
+  room.netFails = (room.netFails || 0) + 1;
+  if (room.netFails > NET_TRIES) return roomFail('Cannot reach the room service. Check your internet, then tap Retry.');
+  roomStatus(`Reaching the room service… (${room.netFails}/${NET_TRIES})`);
+  setTimeout(() => { if (room.peer === p) (room.role === 'host' ? holdRoom : joinRoom)(); }, Math.min(1000 * room.netFails, 5000));
 }
+// Coming back to the app or getting internet back: try again by itself.
+const roomAutoRetry = () => { if (document.visibilityState === 'visible' && !$('#retryRoom').hidden) $('#retryRoom').click(); };
+document.addEventListener('visibilitychange', roomAutoRetry);
+window.addEventListener('online', roomAutoRetry);
 
 /* ---------- text ---------- */
 function initText() {
