@@ -7,6 +7,7 @@
  "meaningCheck": true,
  "pivotIndian": true,
  "peerServer": "",
+ "turnApiUrl": "",
  "languages": [
   {
    "name": "हिन्दी (Hindi)",
