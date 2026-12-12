@@ -6,6 +6,7 @@
  "voiceRate": 0.95,
  "meaningCheck": true,
  "pivotIndian": true,
+ "peerServer": "",
  "languages": [
   {
    "name": "हिन्दी (Hindi)",
